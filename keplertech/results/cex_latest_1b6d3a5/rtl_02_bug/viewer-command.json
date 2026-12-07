@@ -1,0 +1,12 @@
+[
+  "/opt/homebrew/opt/python@3.15/bin/python3.15",
+  "-m",
+  "naja_schematic",
+  "--sv",
+  "/Users/xtof/WORK/TR-1um_C4004_Clone2Build/keplertech/tools/kepler-formal/regress/c4004_rtl/rtl_02_bug.v",
+  "--top",
+  "cpu_top",
+  "--diagnosis",
+  "/Users/xtof/WORK/TR-1um_C4004_Clone2Build/keplertech/results/cex_latest_1b6d3a5/rtl_02_bug/counterexample.json",
+  "--stdio"
+]

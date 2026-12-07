@@ -1,0 +1,89 @@
+[2026-12-07 22:38:21.596] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2441] KEPLER FORMAL: Run.
+[2026-12-07 22:38:21.596] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2514] Input format: SYSTEMVERILOG
+[2026-12-07 22:38:21.596] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2521] SystemVerilog compilation units: one per file
+[2026-12-07 22:38:21.596] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2524] Run log: miter_log_0.txt
+[2026-12-07 22:38:21.596] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:759] Netlist 1: /Users/xtof/WORK/TR-1um_C4004_Clone2Build/keplertech/cfg/rtl_01.v
+[2026-12-07 22:38:21.596] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:759] Netlist 2: /Users/xtof/WORK/TR-1um_C4004_Clone2Build/keplertech/tools/kepler-formal/regress/c4004_rtl/rtl_02_bug.v
+[2026-12-07 22:38:21.596] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2802] Solver: KISSAT
+[2026-12-07 22:38:21.596] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2803] Verification: sec
+[2026-12-07 22:38:21.596] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2805] SEC max_k: 400
+[2026-12-07 22:38:21.596] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2806] SEC engine: pdr
+[2026-12-07 22:38:21.596] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2807] SEC encoding: dual_rail_steady
+[2026-12-07 22:38:21.596] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2814] SEC internal relations: learn=true allow_x_equality=true binary_relation_round=true signal_correspondence=true signal_correspondence_step=1
+[2026-12-07 22:38:21.596] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2816] SEC reset bootstrap: 3 cycle(s)
+[2026-12-07 22:38:21.596] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2821] SEC reset bootstrap port: rst active=1
+[2026-12-07 22:38:21.596] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2839] Compact mode: disabled
+[2026-12-07 22:38:21.596] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2840] Skipped PO reports: disabled
+[2026-12-07 22:38:21.596] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2841] SEC latch abstraction: enabled
+[2026-12-07 22:38:21.596] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2842] SEC data-enabled latch model: enabled
+[2026-12-07 22:38:21.597] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:3573] Parsing systemverilog file(s) for design 1
+2026-12-07 22:38:21,599 [naja] [warning] Slang emitted 2 diagnostic(s) (2 warning(s), 0 error(s)); see 'naja_sv_diagnostics.log'
+2026-12-07 22:38:21,601 [naja] [warning] Only the first occurrence of each SystemVerilog warning code is emitted on the console; all occurrences are written to 'naja_sv_diagnostics.log'
+2026-12-07 22:38:21,601 [naja] [warning] ../../../cfg/rtl_01.v:271:9: Case comparison operator '===' lowered as 2-state comparison in SNL (X/Z distinction is not preserved)
+2026-12-07 22:38:21,610 [naja] [warning] SystemVerilog diagnostics summary: status=success, slang=2 (warnings=2, errors=0), elaboration_warnings=8 (codes=1), unsupported_warnings=0 (codes=0), unsupported_errors=0 (codes=0); report='naja_sv_diagnostics.log'
+2026-12-07 22:38:21,611 [naja] [info] Found top design: cpu_top
+2026-12-07 22:38:21,611 [naja] [info] Parsing systemverilog file(s) for design 2
+2026-12-07 22:38:21,612 [naja] [warning] Slang emitted 2 diagnostic(s) (2 warning(s), 0 error(s)); see 'naja_sv_diagnostics.log'
+2026-12-07 22:38:21,614 [naja] [warning] Only the first occurrence of each SystemVerilog warning code is emitted on the console; all occurrences are written to 'naja_sv_diagnostics.log'
+2026-12-07 22:38:21,614 [naja] [warning] ../../../tools/kepler-formal/regress/c4004_rtl/rtl_02_bug.v:273:9: Case comparison operator '===' lowered as 2-state comparison in SNL (X/Z distinction is not preserved)
+2026-12-07 22:38:21,621 [naja] [warning] SystemVerilog diagnostics summary: status=success, slang=2 (warnings=2, errors=0), elaboration_warnings=8 (codes=1), unsupported_warnings=0 (codes=0), unsupported_errors=0 (codes=0); report='naja_sv_diagnostics.log'
+2026-12-07 22:38:21,621 [naja] [info] Found top design: cpu_top
+[2026-12-07 22:40:04.557] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2921] SEC checked-output coverage: 100.00% (12/12 covered/existing outputs).
+[2026-12-07 22:40:04.557] [kepler_formal_main_logger] [warning] [KeplerFormal.cpp:2924] SEC reset is incomplete: after the reset window of 3 cycle(s), 128 of 175 state bits of design 1 and 128 of 175 state bits of design 2 can still be unknown (X). Design 1: u_core/u_sram/mem_mem/.__MEM_CELL[0][0], u_core/u_sram/mem_mem/.__MEM_CELL[0][1], u_core/u_sram/mem_mem/.__MEM_CELL[0][2], u_core/u_sram/mem_mem/.__MEM_CELL[0][3], u_core/u_sram/mem_mem/.__MEM_CELL[1][0], u_core/u_sram/mem_mem/.__MEM_CELL[1][1], u_core/u_sram/mem_mem/.__MEM_CELL[1][2], u_core/u_sram/mem_mem/.__MEM_CELL[1][3], and 120 more. Design 2: u_core/u_sram/mem_mem/.__MEM_CELL[0][0], u_core/u_sram/mem_mem/.__MEM_CELL[0][1], u_core/u_sram/mem_mem/.__MEM_CELL[0][2], u_core/u_sram/mem_mem/.__MEM_CELL[0][3], u_core/u_sram/mem_mem/.__MEM_CELL[1][0], u_core/u_sram/mem_mem/.__MEM_CELL[1][1], u_core/u_sram/mem_mem/.__MEM_CELL[1][2], u_core/u_sram/mem_mem/.__MEM_CELL[1][3], and 120 more.
+[2026-12-07 22:40:04.557] [kepler_formal_main_logger] [warning] [KeplerFormal.cpp:2924] SEC binary passes are on: they start matched unknown registers of the two designs from the same value. Set binary_relation_round to false (--binary-relation-round false) to switch them off.
+[2026-12-07 22:40:04.557] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:3031] Difference was found. SEC found a counterexample at k = 16.
+[2026-12-07 22:40:04.557] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:3034] SEC counterexample details:
+Counterexample reaches the first bad frame at cycle 16.
+Input trace:
+  cycle 0: clk[0]=0, rst[0]=0, test[0]=1, d_in[0]=0, d_in[1]=0, d_in[2]=0, d_in[3]=0
+  cycle 1: clk[0]=0, rst[0]=0, test[0]=1, d_in[0]=0, d_in[1]=0, d_in[2]=0, d_in[3]=1
+  cycle 2: clk[0]=0, rst[0]=0, test[0]=1, d_in[0]=1, d_in[1]=1, d_in[2]=0, d_in[3]=1
+  cycle 3: clk[0]=0, rst[0]=0, test[0]=1, d_in[0]=1, d_in[1]=1, d_in[2]=0, d_in[3]=1
+  cycle 4: clk[0]=0, rst[0]=0, test[0]=0, d_in[0]=0, d_in[1]=0, d_in[2]=0, d_in[3]=0
+  cycle 5: clk[0]=0, rst[0]=0, test[0]=0, d_in[0]=0, d_in[1]=0, d_in[2]=1, d_in[3]=0
+  cycle 6: clk[0]=0, rst[0]=0, test[0]=1, d_in[0]=0, d_in[1]=0, d_in[2]=0, d_in[3]=0
+  cycle 7: clk[0]=0, rst[0]=0, test[0]=1, d_in[0]=0, d_in[1]=0, d_in[2]=0, d_in[3]=0
+  cycle 8: clk[0]=0, rst[0]=0, test[0]=0, d_in[0]=0, d_in[1]=0, d_in[2]=0, d_in[3]=0
+  cycle 9: clk[0]=0, rst[0]=0, test[0]=0, d_in[0]=0, d_in[1]=0, d_in[2]=0, d_in[3]=0
+  cycle 10: clk[0]=0, rst[0]=0, test[0]=0, d_in[0]=0, d_in[1]=1, d_in[2]=1, d_in[3]=0
+  cycle 11: clk[0]=0, rst[0]=0, test[0]=0, d_in[0]=1, d_in[1]=1, d_in[2]=0, d_in[3]=1
+  cycle 12: clk[0]=0, rst[0]=0, test[0]=0, d_in[0]=0, d_in[1]=0, d_in[2]=0, d_in[3]=0
+  cycle 13: clk[0]=0, rst[0]=0, test[0]=0, d_in[0]=0, d_in[1]=0, d_in[2]=0, d_in[3]=0
+  cycle 14: clk[0]=0, rst[0]=0, test[0]=0, d_in[0]=0, d_in[1]=0, d_in[2]=0, d_in[3]=0
+  cycle 15: clk[0]=0, rst[0]=0, test[0]=0, d_in[0]=0, d_in[1]=0, d_in[2]=0, d_in[3]=0
+  cycle 16: clk[0]=0, rst[0]=0, test[0]=0, d_in[0]=0, d_in[1]=0, d_in[2]=0, d_in[3]=0
+Observed output mismatches at cycle 16:
+  bus_d[0]: design0=0, design1=1
+  bus_d[1]: design0=1, design1=0
+Traceback for first differing point `bus_d[0]` at cycle 16:
+  design0 cone to environment inputs:
+    step 0: 13.Y[0]
+    step 1: 10.[0], 2.[0], 3.[0], 4.[0], 5.[0], Constant 0
+    step 2: 9.[0], u_core.373.Y[0], u_core.373.Y[1], u_core.373.Y[2], u_core.373.Y[3]
+    step 3: 0.[0], 8.[0], u_core.371.[0], u_core.372.Y[0], u_core.372.Y[1], u_core.372.Y[2], u_core.372.Y[3], u_core.53.Y[0], u_core.53.Y[1], u_core.53.Y[2], u_core.53.Y[3]
+    step 4: 7.[0], u_core.166.[0], u_core.359.Y[0], u_core.369.[0], u_core.370.Y[0], u_core.370.Y[1], u_core.370.Y[2], u_core.370.Y[3], u_core.52.[0], u_core.58.Y[0], u_core.58.Y[1], u_core.58.Y[2], ... +9 more
+    step 5: Constant 0, Constant 1, clk[0], u_core.1.[0], u_core.151.[0], u_core.163.[0], u_core.354.Y[0], u_core.358.[0], u_core.367.[0], u_core.368.Y[0], u_core.368.Y[1], u_core.368.Y[2], ... +33 more
+    step 6: u_core.0.[0], u_core.196.Y[0], u_core.196.Y[1], u_core.196.Y[2], u_core.196.Y[3], u_core.350.Y[0], u_core.351.[0], u_core.352.Y[0], u_core.356.[0], u_core.357.[0], u_core.364.Y[0], u_core.364.Y[1], ... +37 more
+    step 7: Constant 0, rst[0], u_core.1048.[0], u_core.1049.[0], u_core.169.Y[0], u_core.169.Y[1], u_core.169.Y[2], u_core.169.Y[3], u_core.169.Y[4], u_core.189.Y[0], u_core.189.Y[1], u_core.189.Y[2], ... +39 more
+    step 8: u_core.167.[0], u_core.168.Y[0], u_core.168.Y[1], u_core.168.Y[2], u_core.168.Y[3], u_core.168.Y[4], u_core.18.[0], u_core.186.[0], u_core.187.Y[0], u_core.187.Y[1], u_core.187.Y[2], u_core.187.Y[3], ... +53 more
+    step 9: u_core.14.[0], u_core.155.[0], u_core.158.[0], u_core.164.[0], u_core.165.Y[0], u_core.165.Y[1], u_core.165.Y[2], u_core.165.Y[3], u_core.165.Y[4], u_core.17.[0], u_core.184.[0], u_core.185.Y[0], ... +71 more
+    step 10: u_core.1067.[0], u_core.152.[0], u_core.16.[0], u_core.161.[0], u_core.162.Y[0], u_core.162.Y[1], u_core.162.Y[2], u_core.162.Y[3], u_core.162.Y[4], u_core.182.Y[0], u_core.182.Y[1], u_core.182.Y[2], ... +88 more
+    step 11: u_core.1050.[0], u_core.1066.[0], u_core.13.[0], u_core.15.[0], u_core.159.[0], u_core.160.Y[0], u_core.160.Y[1], u_core.160.Y[2], u_core.160.Y[3], u_core.160.Y[4], u_core.210.Y[0], u_core.216.[0], ... +85 more
+    ... +23 more trace steps
+  design1 cone to environment inputs:
+    step 0: 13.Y[0]
+    step 1: 10.[0], 2.[0], 3.[0], 4.[0], 5.[0], Constant 0
+    step 2: 9.[0], u_core.402.Y[0], u_core.402.Y[1], u_core.402.Y[2], u_core.402.Y[3]
+    step 3: 0.[0], 8.[0], u_core.400.[0], u_core.401.Y[0], u_core.401.Y[1], u_core.401.Y[2], u_core.401.Y[3], u_core.53.Y[0], u_core.53.Y[1], u_core.53.Y[2], u_core.53.Y[3]
+    step 4: 7.[0], u_core.195.[0], u_core.388.Y[0], u_core.398.[0], u_core.399.Y[0], u_core.399.Y[1], u_core.399.Y[2], u_core.399.Y[3], u_core.52.[0], u_core.58.Y[0], u_core.58.Y[1], u_core.58.Y[2], ... +9 more
+    step 5: Constant 0, Constant 1, clk[0], u_core.1.[0], u_core.110.[0], u_core.111.[0], u_core.180.[0], u_core.192.[0], u_core.383.Y[0], u_core.387.[0], u_core.396.[0], u_core.397.Y[0], ... +33 more
+    step 6: u_core.0.[0], u_core.112.[0], u_core.225.Y[0], u_core.225.Y[1], u_core.225.Y[2], u_core.225.Y[3], u_core.379.Y[0], u_core.380.[0], u_core.381.Y[0], u_core.385.[0], u_core.386.[0], u_core.393.Y[0], ... +37 more
+    step 7: Constant 0, rst[0], u_core.100.[0], u_core.101.[0], u_core.102.[0], u_core.1102.[0], u_core.1103.[0], u_core.114.[0], u_core.19.[0], u_core.198.Y[0], u_core.198.Y[1], u_core.198.Y[2], ... +39 more
+    step 8: u_core.18.[0], u_core.196.[0], u_core.197.Y[0], u_core.197.Y[1], u_core.197.Y[2], u_core.197.Y[3], u_core.197.Y[4], u_core.215.[0], u_core.216.Y[0], u_core.216.Y[1], u_core.216.Y[2], u_core.216.Y[3], ... +55 more
+    step 9: u_core.108.[0], u_core.14.[0], u_core.17.[0], u_core.184.[0], u_core.187.[0], u_core.193.[0], u_core.194.Y[0], u_core.194.Y[1], u_core.194.Y[2], u_core.194.Y[3], u_core.194.Y[4], u_core.213.[0], ... +74 more
+    step 10: u_core.1121.[0], u_core.16.[0], u_core.181.[0], u_core.190.[0], u_core.191.Y[0], u_core.191.Y[1], u_core.191.Y[2], u_core.191.Y[3], u_core.191.Y[4], u_core.211.Y[0], u_core.211.Y[1], u_core.211.Y[2], ... +96 more
+    step 11: u_core.1104.[0], u_core.1120.[0], u_core.13.[0], u_core.15.[0], u_core.188.[0], u_core.189.Y[0], u_core.189.Y[1], u_core.189.Y[2], u_core.189.Y[3], u_core.189.Y[4], u_core.239.Y[0], u_core.245.[0], ... +84 more
+    ... +23 more trace steps
+  cone terms only in design0: u_core.104.[0], u_core.1048.[0], u_core.1049.[0], u_core.1050.[0], u_core.1051.[0], u_core.1052.[0], u_core.1053.[0], u_core.1054.[0], u_core.1055.[0], u_core.1056.[0], u_core.1057.[0], u_core.1058.[0], u_core.1059.[0], u_core.106.[0], u_core.1060.[0], u_core.1061.[0], u_core.1062.[0], u_core.1063.[0], u_core.1064.[0], u_core.1065.[0], ... +626 more
+  cone terms only in design1: u_core.100.[0], u_core.101.[0], u_core.102.[0], u_core.108.[0], u_core.110.[0], u_core.1102.[0], u_core.1103.[0], u_core.1104.[0], u_core.1105.[0], u_core.1106.[0], u_core.1107.[0], u_core.1108.[0], u_core.1109.[0], u_core.111.[0], u_core.1110.[0], u_core.1111.[0], u_core.1112.[0], u_core.1113.[0], u_core.1114.[0], u_core.1115.[0], ... +663 more
+

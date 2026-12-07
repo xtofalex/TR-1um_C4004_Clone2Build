@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "kind": "net",
+      "id_path": [],
+      "term_id": 6,
+      "bit": 0,
+      "color": "#d62728",
+      "width": 3,
+      "label": "bus_d[0] differs at cycle 8"
+    }
+  ]
+}

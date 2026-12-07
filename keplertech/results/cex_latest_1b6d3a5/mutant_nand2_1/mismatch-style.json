@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "kind": "net",
+      "id_path": [],
+      "term_id": 9,
+      "bit": 0,
+      "color": "#d62728",
+      "width": 3,
+      "label": "cm_ram[0] differs at cycle 6"
+    }
+  ]
+}

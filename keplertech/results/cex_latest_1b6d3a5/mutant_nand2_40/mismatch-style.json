@@ -1,0 +1,15 @@
+{
+  "items": [
+    {
+      "kind": "net",
+      "id_path": [
+        561
+      ],
+      "term_id": 2,
+      "bit": 0,
+      "color": "#d62728",
+      "width": 3,
+      "label": "__kepler_boundary_p0_n4131_bp0[0] differs at cycle 5"
+    }
+  ]
+}

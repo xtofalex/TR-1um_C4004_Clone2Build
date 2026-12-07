@@ -1,0 +1,68 @@
+[2026-12-07 22:40:04.599] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2441] KEPLER FORMAL: Run.
+[2026-12-07 22:40:04.599] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2514] Input format: SV2V
+[2026-12-07 22:40:04.599] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2521] SystemVerilog compilation units: one per file
+[2026-12-07 22:40:04.599] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2524] Run log: miter_log_0.txt
+[2026-12-07 22:40:04.600] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:759] Netlist 1: /Users/xtof/WORK/TR-1um_C4004_Clone2Build/keplertech/cfg/rtlbb_06.v
+[2026-12-07 22:40:04.600] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:759] Netlist 2: /Users/xtof/WORK/TR-1um_C4004_Clone2Build/keplertech/results/cex_latest_1b6d3a5/mutant_nand2_1/candidate.v
+[2026-12-07 22:40:04.600] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2533] Boundary pair 0: design 1 `u_sram`; design 2 `u_sram`
+[2026-12-07 22:40:04.600] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2802] Solver: KISSAT
+[2026-12-07 22:40:04.600] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2803] Verification: sec
+[2026-12-07 22:40:04.600] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2805] SEC max_k: 400
+[2026-12-07 22:40:04.600] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2806] SEC engine: pdr
+[2026-12-07 22:40:04.600] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2807] SEC encoding: dual_rail_steady
+[2026-12-07 22:40:04.600] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2814] SEC internal relations: learn=true allow_x_equality=true binary_relation_round=true signal_correspondence=true signal_correspondence_step=1
+[2026-12-07 22:40:04.600] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2816] SEC reset bootstrap: 3 cycle(s)
+[2026-12-07 22:40:04.600] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2821] SEC reset bootstrap port: rst active=1
+[2026-12-07 22:40:04.600] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2839] Compact mode: disabled
+[2026-12-07 22:40:04.600] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2840] Skipped PO reports: disabled
+[2026-12-07 22:40:04.600] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2841] SEC latch abstraction: enabled
+[2026-12-07 22:40:04.600] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2842] SEC data-enabled latch model: enabled
+[2026-12-07 22:40:04.600] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2844] Library: /Users/xtof/WORK/TR-1um_C4004_Clone2Build/TR-1um_C4004_10/module/STDCELL/tr1um_typ_5v0_25c.lib
+[2026-12-07 22:40:04.600] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2844] Library: /Users/xtof/WORK/TR-1um_C4004_Clone2Build/TR-1um_C4004_10/module/SRAM128/SRAM128.lib
+[2026-12-07 22:40:04.600] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:3100] Loading library file: /Users/xtof/WORK/TR-1um_C4004_Clone2Build/TR-1um_C4004_10/module/STDCELL/tr1um_typ_5v0_25c.lib
+[2026-12-07 22:40:11.769] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2921] SEC checked-output coverage: 100.00% (23/23 covered/existing outputs).
+[2026-12-07 22:40:11.769] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:3031] Difference was found. SEC found a counterexample at k = 6.
+[2026-12-07 22:40:11.769] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:3034] SEC counterexample details:
+Counterexample reaches the first bad frame at cycle 6.
+Input trace:
+  cycle 0: clk[0]=1, rst[0]=0, test[0]=0, d_in[0]=0, d_in[1]=0, d_in[2]=0, d_in[3]=0, __kepler_boundary_p0_n444f_bp0[0]=1, __kepler_boundary_p0_n444f_bp1[0]=1, __kepler_boundary_p0_n444f_bp2[0]=1, __kepler_boundary_p0_n444f_bp3[0]=0
+  cycle 1: clk[0]=1, rst[0]=0, test[0]=0, d_in[0]=0, d_in[1]=0, d_in[2]=0, d_in[3]=0, __kepler_boundary_p0_n444f_bp0[0]=0, __kepler_boundary_p0_n444f_bp1[0]=0, __kepler_boundary_p0_n444f_bp2[0]=0, __kepler_boundary_p0_n444f_bp3[0]=1
+  cycle 2: clk[0]=1, rst[0]=0, test[0]=0, d_in[0]=0, d_in[1]=0, d_in[2]=0, d_in[3]=0, __kepler_boundary_p0_n444f_bp0[0]=0, __kepler_boundary_p0_n444f_bp1[0]=1, __kepler_boundary_p0_n444f_bp2[0]=0, __kepler_boundary_p0_n444f_bp3[0]=0
+  cycle 3: clk[0]=1, rst[0]=0, test[0]=0, d_in[0]=1, d_in[1]=1, d_in[2]=0, d_in[3]=0, __kepler_boundary_p0_n444f_bp0[0]=0, __kepler_boundary_p0_n444f_bp1[0]=1, __kepler_boundary_p0_n444f_bp2[0]=0, __kepler_boundary_p0_n444f_bp3[0]=0
+  cycle 4: clk[0]=1, rst[0]=0, test[0]=0, d_in[0]=1, d_in[1]=0, d_in[2]=1, d_in[3]=1, __kepler_boundary_p0_n444f_bp0[0]=0, __kepler_boundary_p0_n444f_bp1[0]=0, __kepler_boundary_p0_n444f_bp2[0]=0, __kepler_boundary_p0_n444f_bp3[0]=0
+  cycle 5: clk[0]=1, rst[0]=0, test[0]=1, d_in[0]=1, d_in[1]=0, d_in[2]=0, d_in[3]=0, __kepler_boundary_p0_n444f_bp0[0]=0, __kepler_boundary_p0_n444f_bp1[0]=0, __kepler_boundary_p0_n444f_bp2[0]=1, __kepler_boundary_p0_n444f_bp3[0]=1
+  cycle 6: clk[0]=1, rst[0]=0, test[0]=1, d_in[0]=0, d_in[1]=0, d_in[2]=0, d_in[3]=0, __kepler_boundary_p0_n444f_bp0[0]=0, __kepler_boundary_p0_n444f_bp1[0]=0, __kepler_boundary_p0_n444f_bp2[0]=0, __kepler_boundary_p0_n444f_bp3[0]=0
+Observed output mismatches at cycle 6:
+  cm_ram[0]: design0=1, design1=0
+Traceback for first differing point `cm_ram[0]` at cycle 6:
+  design0 cone to environment inputs:
+    step 0: 182.Y[0]
+    step 1: 168.[0], 178.[0], 179.[0], 180.[0], 181.[0], Constant 1
+    step 2: 167.[0], 172.[0], 175.[0], 176.[0], 177.[0]
+    step 3: 1086.Q[0], 1086.Q[1], 1086.Q[2], 155.[0], 166.[0], 169.[0], 170.[0], 171.[0]
+    step 4: 1085.Y[0], 1085.Y[1], 1085.Y[2], 138.[0], 157.[0], 165.[0], 3.[0], clk[0]
+    step 5: 1074.Y[0], 1074.Y[1], 1074.Y[2], 1084.[0], 136.[0], 137.[0], 14.[0], 156.[0], 158.[0], 164.[0], 2.[0], 461.Q[1]
+    step 6: 1069.Y[0], 1069.Y[1], 1069.Y[2], 1082.[0], 1083.[0], 1162.[0], 140.[0], 160.[0], 163.[0], 19.[0], 30.[0], 458.S[0], ... +6 more
+    step 7: 1052.Y[0], 1052.Y[1], 1052.Y[2], 1068.[0], 1070.[0], 1072.[0], 1080.[0], 1081.[0], 159.[0], 162.[0], 18.[0], 229.[0], ... +5 more
+    step 8: 1049.Y[0], 1049.Y[1], 1049.Y[2], 1050.[0], 1066.[0], 1067.[0], 1078.[0], 1079.[0], 161.[0], 17.[0], 213.[0], 226.[0], ... +10 more
+    step 9: 1024.Y[0], 1024.Y[1], 1024.Y[2], 1048.[0], 1064.[0], 1065.[0], 1076.[0], 1077.[0], 16.[0], 27.[0], 34.[0], 669.Y[0], ... +12 more
+    step 10: 1022.[0], 1046.[0], 1047.[0], 1060.[0], 1063.[0], 1073.[0], 1075.[0], 15.[0], 221.[0], 36.[0], 4.[0], 5.[0], ... +16 more
+    step 11: 1044.[0], 1045.[0], 1058.[0], 1059.[0], 1061.[0], 1062.[0], 1147.[0], 1148.[0], 214.[0], 218.[0], 509.[0], 571.Y[0], ... +15 more
+    ... +26 more trace steps
+  design1 cone to environment inputs:
+    step 0: _0952_.Y[0]
+    step 1: _0949_.Y[0], _1128_.Q[0], _1129_.Q[0], _1130_.Q[0]
+    step 2: _0842_.Y[0], _0843_.Y[0], _0948_.Y[0], _1139_.Q[0], _1140_.Q[0], _1141_.Q[0], u_clk_buf_r2.Y[0], u_clk_buf_r3.Y[0], u_fobuf_25_g1.Y[0], u_rst_buf_r2.Y[0], u_rst_buf_r3.Y[0]
+    step 3: _0584_.Y[0], _0615_.Y[0], _0638_.Y[0], _0644_.Y[0], _0647_.Y[0], _0718_.Y[0], _0759_.Y[0], _0793_.Y[0], _0801_.Y[0], _0877_.Y[0], _0918_.Y[0], u_bufth_clk.Y[0], ... +2 more
+    step 4: _0589_.Y[0], _0608_.Y[0], _0611_.Y[0], _0612_.Y[0], _0616_.Y[0], _0620_.Y[0], _0621_.Y[0], _0642_.Y[0], _0646_.Y[0], _0649_.Y[0], _0714_.Y[0], _0717_.Y[0], ... +15 more
+    step 5: _0604_.Y[0], _0606_.Y[0], _0607_.Y[0], _0610_.Y[0], _0614_.Y[0], _0630_.Y[0], _0633_.Y[0], _0634_.Y[0], _0645_.Y[0], _0694_.Y[0], _0695_.Y[0], _0713_.Y[0], ... +32 more
+    step 6: _0574_.Y[0], _0578_.Y[0], _0580_.Y[0], _0593_.Y[0], _0594_.Y[0], _0596_.Y[0], _0598_.Y[0], _0599_.Y[0], _0600_.Y[0], _0602_.Y[0], _0605_.Y[0], _0617_.Y[0], ... +48 more
+    step 7: _0588_.Y[0], _0590_.Y[0], _0592_.Y[0], _0595_.Y[0], _0597_.Y[0], _0618_.Y[0], _0622_.Y[0], _0625_.Y[0], _0628_.Y[0], _0635_.Y[0], _0636_.Y[0], _0637_.Y[0], ... +39 more
+    step 8: _0570_.Y[0], _0576_.Y[0], _0591_.Y[0], _0609_.Y[0], _0624_.Y[0], _0660_.Y[0], _0662_.Y[0], _0665_.Y[0], _0670_.Y[0], _0680_.Y[0], _0681_.Y[0], _0682_.Y[0], ... +44 more
+    step 9: _0564_.Y[0], _0565_.Y[0], _0569_.Y[0], _0619_.Y[0], _0643_.Y[0], _0648_.Y[0], _0652_.Y[0], _0657_.Y[0], _0661_.Y[0], _0663_.Y[0], _0664_.Y[0], _0666_.Y[0], ... +62 more
+    step 10: _0566_.Y[0], _0567_.Y[0], _0577_.Y[0], _0613_.Y[0], _0623_.Y[0], _0650_.Y[0], _0653_.Y[0], _0655_.Y[0], _0656_.Y[0], _0659_.Y[0], _0672_.Y[0], _0673_.Y[0], ... +62 more
+    step 11: _0568_.Y[0], _0571_.Y[0], _0573_.Y[0], _0575_.Y[0], _0579_.Y[0], _0658_.Y[0], _0674_.Y[0], _0723_.Y[0], _0735_.Y[0], _0736_.Y[0], _0737_.Y[0], _0764_.Y[0], ... +57 more
+    ... +9 more trace steps
+  cone terms only in design0: 10.[0], 1000.[0], 1001.Y[0], 1001.Y[1], 1001.Y[2], 1001.Y[3], 1002.Y[0], 1002.Y[1], 1002.Y[2], 1002.Y[3], 1003.[0], 1004.Y[0], 1004.Y[1], 1004.Y[2], 1004.Y[3], 1005.[0], 1006.Y[0], 1006.Y[1], 1006.Y[2], 1006.Y[3], ... +1272 more
+  cone terms only in design1: _0564_.Y[0], _0565_.Y[0], _0566_.Y[0], _0567_.Y[0], _0568_.Y[0], _0569_.Y[0], _0570_.Y[0], _0571_.Y[0], _0572_.Y[0], _0573_.Y[0], _0574_.Y[0], _0575_.Y[0], _0576_.Y[0], _0577_.Y[0], _0578_.Y[0], _0579_.Y[0], _0580_.Y[0], _0581_.Y[0], _0582_.Y[0], _0583_.Y[0], ... +585 more
+

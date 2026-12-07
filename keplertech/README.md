@@ -45,6 +45,20 @@ directories.
 
 ## Counterexample diagrams (preview)
 
+**2026-12-07 retest:** Kepler-Formal `1b6d3a5` exports all five known
+counterexamples with `--cex-report`; naja-schematic `e501370` (0.5.0) accepts
+each report through `--diagnosis`. All 1,308 reference/candidate diagnosis
+items resolve with the shared Naja build `2296d334`. Both RTL traces also
+replay successfully in Icarus; the unmodified trial-10 netlist remains
+equivalent and produces no counterexample report.
+
+The latest viewer currently hides diagnosis highlighting. The new diagrams
+use supported styling to make the reported mismatch visible. Raw reports,
+SVG/PNG diagrams, logs, compatibility notes, and exact commands are in
+[`results/cex_latest_1b6d3a5/README.txt`](results/cex_latest_1b6d3a5/README.txt).
+Run `sh keplertech/retest_cex.sh` from the repository root to repeat the
+checks with the installed source builds.
+
 When a check finds a difference, `cex_diagrams.py` reads the counterexample
 from Kepler-Formal's log and draws it with
 [naja-schematic](https://github.com/keplertech/naja-schematic). It needs no

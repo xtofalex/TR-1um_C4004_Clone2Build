@@ -1,0 +1,133 @@
+[
+  {
+    "name": "rtl_03_bug",
+    "exit": 3,
+    "seconds": 32.26,
+    "first_bad_cycle": 8,
+    "mismatches": [
+      {
+        "cycle": 8,
+        "port": "bus_d",
+        "bit": 0,
+        "values": {
+          "reference": "1",
+          "candidate": "0"
+        }
+      }
+    ],
+    "candidate_items": 119,
+    "reference_items": 119
+  },
+  {
+    "name": "rtl_02_bug",
+    "exit": 3,
+    "seconds": 103.01,
+    "first_bad_cycle": 16,
+    "mismatches": [
+      {
+        "cycle": 16,
+        "port": "bus_d",
+        "bit": 0,
+        "values": {
+          "reference": "0",
+          "candidate": "1"
+        }
+      },
+      {
+        "cycle": 16,
+        "port": "bus_d",
+        "bit": 1,
+        "values": {
+          "reference": "1",
+          "candidate": "0"
+        }
+      }
+    ],
+    "candidate_items": 121,
+    "reference_items": 121
+  },
+  {
+    "name": "mutant_nand2_1",
+    "exit": 3,
+    "seconds": 7.21,
+    "first_bad_cycle": 6,
+    "mismatches": [
+      {
+        "cycle": 6,
+        "port": "cm_ram",
+        "bit": 0,
+        "values": {
+          "reference": "1",
+          "candidate": "0"
+        }
+      }
+    ],
+    "candidate_items": 125,
+    "reference_items": 112
+  },
+  {
+    "name": "mutant_nand2_40",
+    "exit": 3,
+    "seconds": 1.2,
+    "first_bad_cycle": 5,
+    "mismatches": [
+      {
+        "cycle": 5,
+        "port": "__kepler_boundary_p0_n4131_bp0",
+        "bit": 0,
+        "values": {
+          "reference": "1",
+          "candidate": "0"
+        }
+      }
+    ],
+    "candidate_items": 73,
+    "reference_items": 129
+  },
+  {
+    "name": "mutant_nand2_80",
+    "exit": 3,
+    "seconds": 3.76,
+    "first_bad_cycle": 14,
+    "mismatches": [
+      {
+        "cycle": 14,
+        "port": "__kepler_boundary_p0_n44494e_bp0",
+        "bit": 0,
+        "values": {
+          "reference": "1",
+          "candidate": "0"
+        }
+      },
+      {
+        "cycle": 14,
+        "port": "__kepler_boundary_p0_n44494e_bp1",
+        "bit": 0,
+        "values": {
+          "reference": "1",
+          "candidate": "0"
+        }
+      },
+      {
+        "cycle": 14,
+        "port": "__kepler_boundary_p0_n44494e_bp2",
+        "bit": 0,
+        "values": {
+          "reference": "1",
+          "candidate": "0"
+        }
+      },
+      {
+        "cycle": 14,
+        "port": "__kepler_boundary_p0_n44494e_bp3",
+        "bit": 0,
+        "values": {
+          "reference": "1",
+          "candidate": "0"
+        }
+      }
+    ],
+    "candidate_items": 252,
+    "reference_items": 137
+  }
+]

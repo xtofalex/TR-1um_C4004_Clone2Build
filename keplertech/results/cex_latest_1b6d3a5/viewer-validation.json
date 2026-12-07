@@ -1,0 +1,55 @@
+{
+  "viewer": {
+    "name": "naja-schematic (Python)",
+    "version": "0.5.0",
+    "naja": "0.8.4",
+    "naja_git": "2296d334"
+  },
+  "checks": [
+    {
+      "name": "mutant_nand2_1",
+      "candidate_items": 125,
+      "reference_items": 112,
+      "all_addresses_resolved": true,
+      "diagnosis_accepted": true,
+      "diagnosis_cli_accepted": true,
+      "diagnosis_changes_drawing": false
+    },
+    {
+      "name": "mutant_nand2_40",
+      "candidate_items": 73,
+      "reference_items": 129,
+      "all_addresses_resolved": true,
+      "diagnosis_accepted": true,
+      "diagnosis_cli_accepted": true,
+      "diagnosis_changes_drawing": false
+    },
+    {
+      "name": "mutant_nand2_80",
+      "candidate_items": 252,
+      "reference_items": 137,
+      "all_addresses_resolved": true,
+      "diagnosis_accepted": true,
+      "diagnosis_cli_accepted": true,
+      "diagnosis_changes_drawing": false
+    },
+    {
+      "name": "rtl_02_bug",
+      "candidate_items": 121,
+      "reference_items": 121,
+      "all_addresses_resolved": true,
+      "diagnosis_accepted": true,
+      "diagnosis_cli_accepted": true,
+      "diagnosis_changes_drawing": false
+    },
+    {
+      "name": "rtl_03_bug",
+      "candidate_items": 119,
+      "reference_items": 119,
+      "all_addresses_resolved": true,
+      "diagnosis_accepted": true,
+      "diagnosis_cli_accepted": true,
+      "diagnosis_changes_drawing": false
+    }
+  ]
+}
