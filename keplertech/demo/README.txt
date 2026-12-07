@@ -1,10 +1,17 @@
 C4004 counterexample debugging demo
 
+Open the hosted demo:
+  https://xtofalex.github.io/TR-1um_C4004_Clone2Build/
+
 Open ../docs/cex-demo.html in a browser. It is self-contained and works offline.
 From GitHub, open keplertech/docs/cex-demo.html, click "Download raw file",
 then open the downloaded HTML in a browser. GitHub's file preview shows the
 source rather than running the demo. No server, installed tools, or internet
 connection is required to use the downloaded file.
+
+The fork's Pages workflow publishes the existing standalone HTML as index.html
+when it changes on main. It checks the demo controls before deployment and
+does not rebuild the designs or run the formal tool.
 
 What it demonstrates
   - Two real schematics rendered by naja-schematic, for pristine RTL03 and
