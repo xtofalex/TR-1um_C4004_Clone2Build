@@ -30,16 +30,16 @@ RED, BLUE = "#d62728", "#1f77b4"
 
 CASES = [
     dict(name="rtl_03_bug", kind="rtl", ref="RTL 01", dut="RTL 03 with a bug",
-         result="results/rtl_01vs03bug_pdr_k400_budx50_step8_kf3f1648b",
+         result="results/cex_latest_1b6d3a5/rtl_03_bug",
          design=REGRESS / "rtl_03_bug.v", reg="pc_init_n",
          edit="where pc_init_n <= 1'b1 was removed (the PC copy stays marked valid)"),
     dict(name="rtl_02_bug", kind="rtl", ref="RTL 01", dut="RTL 02 with a bug",
-         result="results/rtl_01vs02bug_pdr_k400_budx50_kf3f1648b",
+         result="results/cex_latest_1b6d3a5/rtl_02_bug",
          design=REGRESS / "rtl_02_bug.v", reg="pc_init_n",
          edit="where pc_init_n <= 1'b1 was removed (the PC copy stays marked valid after INC)"),
 ] + [
     dict(name=f"mutant_nand2_{n}", kind="mutant", ref="RTL 06", dut=f"trial 10 netlist, mutant {n}",
-         result=f"results/mutant_gate_10_nand2_{n}/kf3f1648b", nth=n)
+         result=f"results/cex_latest_1b6d3a5/mutant_nand2_{n}", nth=n)
     for n in (1, 40, 80)
 ]
 
@@ -60,7 +60,7 @@ def describe(signal):
 
 
 def mutant_netlist(nth, out):
-    """Trial 10 netlist with its nth NAND2 replaced by a NOR2 (as in results/mutant_*/README.txt)."""
+    """Trial 10 netlist with its nth NAND2 replaced by a NOR2 (as in the latest structured counterexample run)."""
     count, cell, lines = 0, None, []
     for line in (TRIAL10 / "openroad/c4004_core_syn.v").read_text().splitlines():
         if re.match(r"^\s*NAND2 ", line):

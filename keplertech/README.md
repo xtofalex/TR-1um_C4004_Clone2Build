@@ -20,21 +20,21 @@ Two questions:
 
 ## Status
 
-Kepler-Formal main `3f1648b`, PDR engine, 3 reset cycles on `rst`. Earlier
-tool versions and engines are in the git history and in the other `results/`
-directories.
+Only the latest result for each check is retained. The equivalence proofs
+use Kepler-Formal `3f1648b`; the counterexamples and trial-10 control use
+`1b6d3a5`. All use PDR and 3 reset cycles on `rst`.
 
 | Check | Result | Log |
 |---|---|---|
 | Inventory | Same ports in all 10 trials. RTL 07–10 byte-identical to 06 | `results/inventory.txt` |
 | RTL 05 vs 04, 06 vs 05 | **proved equal**, ≤ 1 s each | `results/rtl_04vs05_*_kf3f1648b`, `rtl_05vs06_*_kf3f1648b` |
-| RTL 02 vs 01 | **proved equal**, all 12 outputs, 147 s (157 s with step 8) | `results/rtl_01vs02_*_kf3f1648b` |
+| RTL 02 vs 01 | **proved equal**, all 12 outputs, 157 s with step 8 | `results/rtl_01vs02_*_kf3f1648b` |
 | RTL 03 vs 01, `--signal-correspondence-step 8` | **proved equal**, all 12 outputs, 155 s | `results/rtl_01vs03_pdr_k400_budx50_step8_kf3f1648b` |
 | RTL 04 vs 01, `--signal-correspondence-step 8` | **proved equal**, all 12 outputs, 157 s | `results/rtl_01vs04_pdr_k400_budx50_step8_kf3f1648b` |
-| **Netlist vs RTL**, all 10 trials | **proved equal**, all 23 outputs, ≤ 1 s each | `results/gate_*_pdr_k400_budx50_kf3f1648b` |
+| **Netlist vs RTL**, all 10 trials | **proved equal**, all 23 outputs, ≤ 1 s each | `results/gate_*_pdr_k400_budx50_kf3f1648b` (01–09), `results/cex_latest_1b6d3a5/equivalent_control` (10) |
 | **raw_syn vs syn**, all 10 trials | **proved equal**, all 23 outputs, ≤ 1 s each | `results/edit_*_pdr_k400_budx50_kf3f1648b` |
-| Sanity: RTL with a bug (upstream `rtl_02_bug.v`, `rtl_03_bug.v`) | counterexample found, k = 33 and k = 8 | `results/rtl_01vs0[23]bug_*_kf3f1648b` |
-| Sanity: trial 10 netlist with one NAND2 replaced by a NOR2 (3 cells) | counterexample found in all 3, k = 5, 18, 30 | `results/mutant_gate_10_nand2_*/kf3f1648b` |
+| Sanity: RTL with a bug (upstream `rtl_02_bug.v`, `rtl_03_bug.v`) | counterexample found, cycles 16 and 8 | `results/cex_latest_1b6d3a5/rtl_0[23]_bug` |
+| Sanity: trial 10 netlist with one NAND2 replaced by a NOR2 (3 cells) | counterexample found, cycles 6, 5, 14 (mutants 1, 40, 80) | `results/cex_latest_1b6d3a5/mutant_nand2_*` |
 | Lockstep random simulation, RTL 02/03/04 vs 01 | **0 mismatches** in 10 × 10⁶ cycles each | `results/random_sim_rtl_*.log` |
 | Lockstep random simulation, netlist vs RTL, all 10 trials | **0 mismatches** in 10 × 10⁶ cycles each, pins and SRAM interface | `results/random_sim_gate_*.log` |
 
@@ -59,33 +59,16 @@ SVG/PNG diagrams, logs, compatibility notes, and exact commands are in
 Run `sh keplertech/retest_cex.sh` from the repository root to repeat the
 checks with the installed source builds.
 
-When a check finds a difference, `cex_diagrams.py` reads the counterexample
-from Kepler-Formal's log and draws it with
-[naja-schematic](https://github.com/keplertech/naja-schematic). It needs no
-display, and each SVG/PNG takes about a second. The same view opens in the
-interactive viewer, to explore the design from there:
+The diagrams show the fan-in of each reported mismatch, with the mismatch
+net marked in red. The raw JSON retains the input sequence and the values
+from both designs.
 
-```sh
-pip install naja-schematic
-naja-schematic --sv tools/kepler-formal/regress/c4004_rtl/rtl_03_bug.v --top cpu_top --open
-```
+![RTL 03 bug: bus_d bit 0 differs at cycle 8](results/cex_latest_1b6d3a5/rtl_03_bug/counterexample.png)
 
-**RTL 03 with a bug vs RTL 01.** The output `bus_d[0]` differs at cycle 8.
-The drawing shows its fan-in, back to the registers, each named on its output.
-The edited register, `pc_init_n`, is in red on the left: it selects whether the
-program counter is read from its register copy or from the SRAM.
+![Trial 10 mutant 80: SRAM input mismatch at cycle 14](results/cex_latest_1b6d3a5/mutant_nand2_80/counterexample.png)
 
-![RTL 03 with a bug vs RTL 01: fan-in cone of bus_d[0], the edited register pc_init_n in red](docs/cex/rtl_03_bug.png)
-
-**Trial 10 netlist with one NAND2 replaced by a NOR2.** The changed cell is in
-red, with the net it drives and, in magenta, its fan-in back to the flip-flops.
-`d_out[0]` differs at cycle 18.
-
-![Trial 10 netlist, mutant 80: the NAND2 _1066_ replaced by a NOR2, its fan-in and fan-out](docs/cex/mutant_nand2_80.png)
-
-All diagrams, SVG and PNG: [`docs/cex/`](docs/cex/) (`rtl_02_bug`,
-`rtl_03_bug`, `mutant_nand2_1`, `mutant_nand2_40`, `mutant_nand2_80`).
-Regenerate them with `tools/naja-venv/bin/python cex_diagrams.py`.
+Regenerate the current diagrams with `sh keplertech/retest_cex.sh --render-only`
+from the repository root.
 
 ## Why RTL 03 and 04 need step 8
 
@@ -93,9 +76,7 @@ Trial 02 keeps a copy of the program counter in registers beside the SRAM.
 Trial 03 also reads the index register one cycle early and writes the stack one
 cycle late for register instructions, so its memories agree with trial 01's at
 the end of every instruction (8 clock cycles), not in every cycle. With `--signal-correspondence-step 8` one induction step spans one
-instruction; any step is sound, a wrong one only proves less. With the default
-step 1, RTL 03 vs 01 stops at 8 of 12 outputs (`bus_d[0..3]` open, 51 min) and
-RTL 04 vs 01 is not concluded at the 1 h cap (`results/rtl_01vs0[34]_pdr_k400_budx50_kf3f1648b`).
+instruction; any step is sound, a wrong one only proves less. The retained step-8 runs prove both comparisons for all outputs.
 
 The reproducer `repro/shadow_nib.v` (12-bit PC as three nibbles, equivalent by
 construction) is proved in 10 s (array) and 13 s (SRAM), and its `-DBUG`
@@ -120,7 +101,7 @@ RTL 01–04 are now in Kepler-Formal's regression (`regress/c4004_rtl/`).
 | `replay.sh`, `sim/` | counterexample replay and lockstep simulation benches |
 | `random_sim.sh` | lockstep random simulation, 5 seeds × 10⁶ cycles × 2 stimulus edges |
 | `sim_provenance.sh` | which sources the stored simulation logs and binaries of each trial came from |
-| `cex_diagrams.py`, `docs/cex/` | counterexample diagrams drawn with naja-schematic |
+| `retest_cex.sh`, `retest_cex.py`, `render_cex_reports.py` | structured counterexample export, viewer handoff, and current diagrams |
 | `repro/` | reproducers `shadow.v`, `shadow_nib.v` (`run.sh`, `tb_nib.v`) |
 
 Example, RTL 03 vs 01:
@@ -132,7 +113,10 @@ KEPLER_SEC_DIAG=1 CAP=3600 SC_STEP=8 REF=01 ./run_sec.sh rtl 03 pdr 400 budx50_s
 The runs also set the `KEPLER_SEC_PDR_DUAL_RAIL_SINGLETON_*_BUDGET` variables
 recorded in each `status.txt`.
 
-**Tools:** Kepler-Formal `3f1648b` (main), Release build in `tools/`, which is
-not committed; naja-schematic 0.3.0 and najaeda 0.7.35 (pip); Icarus Verilog.
+**Tools:** The latest counterexample run uses Kepler-Formal `1b6d3a5`,
+naja-schematic `e501370` (0.5.0), and the shared Naja build `2296d334`
+(0.8.4). Source builds are in uncommitted `tools/`; Icarus replays the RTL
+traces. The retained equivalence proofs record their tool versions in
+`status.txt`.
 
 **Compressed logs:** large `run.log` files are stored as `run.log.xz`.
