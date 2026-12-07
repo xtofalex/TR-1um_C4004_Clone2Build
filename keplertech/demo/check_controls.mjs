@@ -26,7 +26,11 @@ const document = {
   querySelectorAll:selector=>buttons[selector.match(/data-(\w+)/)[1]],
   addEventListener(){},
 };
-const context=vm.createContext({document,console,setInterval,clearInterval});
+const listeners=new Map(),posts=[];
+elements.get('surferFrame').contentWindow={postMessage:(data,origin)=>posts.push({data,origin})};
+const location={origin:'https://demo.test',href:'https://demo.test/project/',protocol:'https:',search:''};
+const window={addEventListener:(type,fn)=>listeners.set(type,fn),open(){}};
+const context=vm.createContext({document,window,location,URL,URLSearchParams,Blob,console,setInterval,clearInterval,setTimeout});
 vm.runInContext(script,context,{timeout:10000});
 const evaluate=code=>vm.runInContext(code,context,{timeout:10000});
 assert.match(elements.get('cycleLabel').textContent,/Cycle 8/);
@@ -64,3 +68,30 @@ evaluate("choose('u_core.cur_pc_l'); showCycle(8)");
 assert.equal(elements.get('referenceValue').textContent,'0x1');
 assert.equal(elements.get('candidateValue').textContent,'0x0');
 console.log('PASS: cycle stepping, mismatch jump, earlier state difference, timeline, source selection, and X values');
+
+elements.get('openWave').onclick();
+assert.equal(elements.get('surferFrame').src,'https://demo.test/project/surfer/');
+const receive=(kind,extra={})=>listeners.get('message')({source:elements.get('surferFrame').contentWindow,origin:location.origin,data:{channel:'cex-surfer',kind,...extra}});
+receive('ready');
+const config=posts.at(-1).data;
+assert.equal(config.kind,'configure');
+assert(config.signals.includes('replay_demo.reference.u_core.pc_init_n'));
+assert(config.signals.includes('replay_demo.candidate.u_core.pc_init_n'));
+assert.equal(config.url,'https://demo.test/project/replay.vcd');
+assert.match(evaluate('DATA.waveform.vcd'),/\$scope module candidate \$end/);
+assert.equal(config.failureTime,111000);
+receive('loaded');
+assert.equal(elements.get('addWave').disabled,false);
+evaluate('showCycle(6)');
+assert.equal(posts.at(-1).data.timestamp,91000);
+receive('cursor',{timestamp:94500});
+assert.equal(evaluate('cycle'),6);
+assert.match(elements.get('waveStatus').textContent,/94.50 ns/);
+assert.match(elements.get('waveStatus').textContent,/91.00 ns/);
+const before=evaluate('cycle');
+listeners.get('message')({source:elements.get('surferFrame').contentWindow,origin:'https://other.test',data:{channel:'cex-surfer',kind:'cursor',timestamp:31000}});
+assert.equal(evaluate('cycle'),before);
+evaluate("choose('u_core.buf_l')");
+assert.equal(posts.at(-1).data.kind,'add-signals');
+assert.equal(posts.at(-1).data.signals.length,2);
+console.log('PASS: Surfer configuration, paired signals, cursor/cycle mapping, signal selection, and origin validation');

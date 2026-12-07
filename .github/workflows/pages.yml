@@ -5,8 +5,9 @@ on:
     branches: [main]
     paths:
       - .github/workflows/pages.yml
-      - keplertech/docs/cex-demo.html
+      - keplertech/docs/**
       - keplertech/demo/check_controls.mjs
+      - keplertech/demo/check_surfer.mjs
   workflow_dispatch:
 
 permissions:
@@ -28,11 +29,15 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Check demo controls
-        run: node keplertech/demo/check_controls.mjs
+        run: |
+          node keplertech/demo/check_controls.mjs
+          node keplertech/demo/check_surfer.mjs
       - name: Prepare standalone demo
         run: |
           mkdir -p _site
           cp keplertech/docs/cex-demo.html _site/index.html
+          cp keplertech/docs/replay.vcd _site/replay.vcd
+          cp -R keplertech/docs/surfer _site/surfer
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

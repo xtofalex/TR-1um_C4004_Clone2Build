@@ -48,8 +48,10 @@ use Kepler-Formal `3f1648b`; the counterexamples and trial-10 control use
 **Interactive replay demo:** [open the demo](https://xtofalex.github.io/TR-1um_C4004_Clone2Build/)
 or [download the standalone HTML](https://github.com/xtofalex/TR-1um_C4004_Clone2Build/raw/refs/heads/main/keplertech/docs/cex-demo.html)
 and open it locally. It includes both schematics, cycle controls,
-captured signal values, a timeline, and RTL source inspection. It works offline
-without installing tools. GitHub's HTML file preview shows the source;
+captured signal values, a timeline, RTL source inspection, and an expandable
+Surfer waveform viewer with a linked cursor. The downloaded schematic/timeline
+works offline; the Surfer panel is available on the hosted demo. No viewer
+installation is needed. GitHub's HTML file preview shows the source;
 use **Download raw file**. See [demo instructions](demo/README.txt).
 
 **2026-12-07 retest:** Kepler-Formal `1b6d3a5` exports all five known

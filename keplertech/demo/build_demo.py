@@ -33,7 +33,7 @@ def command(args, cwd):
 
 def replay(report, folder, work, pristine):
     tb = ['`timescale 1ns/1ps', 'module replay_demo;',
-          'reg clk=0,rst=0,test=0; reg [3:0] d_in=0;']
+          'reg clk=0,rst=0,test=0; reg [3:0] d_in=0; reg [7:0] public_cycle=255;']
     paths = []
     ports = ['clk', 'rst', 'test', 'd_in', 'bus_d', 'cm_ram', 'bus_oe', 'bus_hiz', 'sync', 'cm_rom']
     replay_designs = report['designs'] + [{**report['designs'][0], 'files': [{'path': str(pristine)}]}]
@@ -54,7 +54,7 @@ def replay(report, folder, work, pristine):
         tb += [assignments(row) + ' #5; clk=1; #5; clk=0;']
     for row in report['inputs']:
         cycle = row['cycle']
-        tb += [assignments(row) + f' #1; $display("SAMPLE {cycle} %0t", $time);']
+        tb += [f'public_cycle={cycle}; ' + assignments(row) + f' #1; $display("SAMPLE {cycle} %0t", $time);']
         # The demo compares matching implementations (pristine RTL03 / bug).
         # Independently check pristine RTL03 against the report's RTL01 side.
         for port in ports[4:]:
@@ -89,7 +89,7 @@ def replay(report, folder, work, pristine):
     for key, value in list(signals.items()):
         if key.startswith('replay_demo.R.'):
             signals[key.replace('replay_demo.R.', 'replay_demo.A.', 1)] = value
-    return signals
+    return signals, [time for _, time in samples]
 
 
 def assignments(row):
@@ -240,12 +240,17 @@ def build(report_path, output, work):
     candidate = (report_path.parent / report['designs'][1]['files'][0]['path']).resolve()
     pristine = candidate.with_name('rtl_03.v')
     assert candidate.name == 'rtl_03_bug.v' and pristine.is_file(), 'This prototype targets the RTL03 bug'
-    signals = replay(report, report_path.parent, work, pristine)
+    signals, sample_times = replay(report, report_path.parent, work, pristine)
+    vcd = (work / 'replay.vcd').read_text()
+    for old, new in [('A', 'original_reference'), ('B', 'candidate'), ('R', 'reference')]:
+        vcd = vcd.replace(f'$scope module {old} $end', f'$scope module {new} $end')
     cycles = len(report['inputs'])
     data = dict(title='C4004 · Counterexample replay', badCycle=report['first_bad_cycle'],
                 cycles=cycles, inputs=report['inputs'], mismatches=report['mismatches'],
                 versions=dict(formal=report['tool'], schematic=protocol.server_info()), sides=[],
-                formalReference='RTL 01', demoReference='Pristine RTL 03')
+                formalReference='RTL 01', demoReference='Pristine RTL 03',
+                waveform=dict(vcd=vcd, sampleTimesPs=sample_times,
+                              timescale='1 ps', resetCycles=report['reset']['cycles']))
     demo_designs = [{**report['designs'][0], 'files': [{'path': str(pristine)}]}, report['designs'][1]]
     for index, (design, side) in enumerate(zip(demo_designs, ['A', 'B'])):
         os.chdir(work)
@@ -315,6 +320,7 @@ def build(report_path, output, work):
     template = (Path(__file__).parent / 'demo.html').read_text()
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(template.replace('/*DEMO_DATA*/null', payload))
+    output.with_name('replay.vcd').write_text(vcd)
     audit = dict(report=str(report_path), replay='PASS: all formal mismatch values reproduced',
                  demo_reference=str(pristine), original_reference_replay='PASS: pristine RTL03 matches every binary-defined RTL01 output at each sampled cycle',
                  sample='After input settling, before the next rising edge; report reset prefix replayed first',

@@ -1,0 +1,10 @@
+{
+  "origin": "https://app.surfer-project.org/",
+  "downloaded": "2026-12-07",
+  "source": "https://gitlab.com/surfer-project/surfer",
+  "license": "EUPL-1.2",
+  "files": {
+    "surfer.js": "356f62b8a1ccd5788aa4edba769127d9110579ea619094787304ccc28a5ae61b",
+    "surfer_bg.wasm": "f3cce9b9ec3537d0cf8592b91411edd298667443f5ab4c4dd48f4e5cfd3aea67"
+  }
+}

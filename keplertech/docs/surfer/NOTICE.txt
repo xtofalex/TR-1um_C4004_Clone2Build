@@ -1,0 +1,13 @@
+Surfer waveform viewer
+  Official project and corresponding source: https://gitlab.com/surfer-project/surfer
+  Official web distribution: https://app.surfer-project.org/
+  License: EUPL-1.2; included in LICENSE-EUPL-1.2.txt.
+
+surfer.js and surfer_bg.wasm are unmodified copies downloaded from the official
+web distribution on 2026-12-07. Their SHA-256 digests are in distribution.json.
+The upstream repository contains the source, dependencies and build instructions.
+No upstream HTML, telemetry scripts or service worker are included.
+
+index.html, bridge.mjs and time.mjs are the C4004 demo's integration adapter.
+The viewer runs locally in the visitor's browser. The demo supplies the already
+published replay trace; no waveform upload or remote waveform service is used.

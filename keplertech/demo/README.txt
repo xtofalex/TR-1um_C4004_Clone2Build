@@ -8,6 +8,8 @@ From GitHub, open keplertech/docs/cex-demo.html, click "Download raw file",
 then open the downloaded HTML in a browser. GitHub's file preview shows the
 source rather than running the demo. No server, installed tools, or internet
 connection is required to use the downloaded file.
+The standalone HTML keeps the schematic/timeline available offline; its Surfer
+button opens the hosted viewer. Download VCD works from the standalone file.
 
 The fork's Pages workflow publishes the existing standalone HTML as index.html
 when it changes on main. It checks the demo controls before deployment and
@@ -34,6 +36,28 @@ Suggested demo (about one minute)
   4. Step through cycles 6–8 and select u_core.cur_pc_l in the timeline.
      The failure is visible on the selected PC nibble and then on bus_d.
   5. Click "First mismatch" to return to the reported output failure.
+
+Waveforms with Surfer
+  Click "Open waveforms" on the hosted demo. The self-hosted Surfer WebAssembly
+  viewer loads on demand (about 15 MB); no trace is uploaded to an external
+  service. Reference/candidate signals are paired, with clk and public_cycle
+  above them. The original RTL01 reference remains available in the VCD under
+  original_reference for auditing, but is not in the default signal list.
+
+  Cycle controls place the waveform cursor at the recorded sample time.
+  Moving the cursor selects the nearest settled schematic snapshot; the status
+  explicitly shows cursor time and snapshot time, which can differ. The
+  schematic is not continuously simulated at arbitrary cursor times.
+  Select a schematic signal to add both versions to Surfer. "Fit trace"
+  restores the public replay range; Surfer's own zoom/pan can include reset.
+  "Download VCD" exports the full replay for use in another viewer.
+
+  The viewer's unmodified distributed JS/WASM, license, origin and checksums
+  are in docs/surfer/. The small host adapter uses WCP version 0 for commands
+  and a version-specific get_state() cursor query for feedback. check_surfer.mjs
+  validates the binary exports/checksums, timestamp decoding, and bridge
+  handshake and synchronization against a mock WCP endpoint. Browser/WebGL
+  runtime verification remains unavailable in this session.
 
 Provenance and validation
   Input: results/cex_latest_1b6d3a5/rtl_03_bug/counterexample.json, unchanged.
@@ -69,6 +93,7 @@ Only the latest HTML and validation summary are generated under docs/.
 
 Check the generated control logic:
   node keplertech/demo/check_controls.mjs
+  node keplertech/demo/check_surfer.mjs
 
 Scope
   This is a fixed-cone prototype with HTML controls around real schematic
