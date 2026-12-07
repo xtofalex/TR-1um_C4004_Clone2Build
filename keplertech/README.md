@@ -45,6 +45,12 @@ use Kepler-Formal `3f1648b`; the counterexamples and trial-10 control use
 
 ## Counterexample diagrams (preview)
 
+**Interactive replay demo:** [download the standalone HTML](https://github.com/xtofalex/TR-1um_C4004_Clone2Build/raw/refs/heads/main/keplertech/docs/cex-demo.html)
+and open it locally in a browser. It includes both schematics, cycle controls,
+captured signal values, a timeline, and RTL source inspection. It works offline
+without installing tools. GitHub's HTML file preview shows the source;
+use **Download raw file**. See [demo instructions](demo/README.txt).
+
 **2026-12-07 retest:** Kepler-Formal `1b6d3a5` exports all five known
 counterexamples with `--cex-report`; naja-schematic `e501370` (0.5.0) accepts
 each report through `--diagnosis`. All 1,308 reference/candidate diagnosis
