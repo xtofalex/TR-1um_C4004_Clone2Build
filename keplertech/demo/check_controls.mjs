@@ -95,3 +95,40 @@ evaluate("choose('u_core.buf_l')");
 assert.equal(posts.at(-1).data.kind,'add-signals');
 assert.equal(posts.at(-1).data.signals.length,2);
 console.log('PASS: Surfer configuration, paired signals, cursor/cycle mapping, signal selection, and origin validation');
+
+// The standalone file embeds the same transport-independent adapter used by
+// future hosts. The display is selected from API-generated snapshots.
+assert(html.includes(fs.readFileSync('keplertech/demo/time_adapter.js','utf8')),'Rebuild the demo after changing its time adapter');
+assert.equal(evaluate('window.cexReplay'),evaluate('timeSelection'));
+evaluate('window.cexReplay.set_time(94500)');
+assert.equal(evaluate('cycle'),6);
+assert.match(elements.get('sampleLabel').textContent,/Sample 91.00 ns · cursor 94.50 ns/);
+for(let side=0;side<2;side++){
+  const snapshot=evaluate(`DATA.sides[${side}].snapshots[6]`);
+  assert.equal(snapshot.response,'signal_values_response');
+  assert.equal(snapshot.time,'91000');assert.equal(snapshot.unit,'ps');
+  const state=snapshot.items.find(item=>item.label==='u_core.pc_init_n');
+  assert.equal(state.value,side===0?'1':'0');
+  assert.equal(state.reference,'1');
+  assert(elements.get('view'+side).innerHTML.includes(`u_core.pc_init_n = ${state.value} (ref ${state.reference})`));
+  const snapshots=evaluate(`DATA.sides[${side}].snapshots`);
+  snapshots.forEach((s,c)=>{
+    assert.equal(s.time,String(evaluate(`DATA.waveform.sampleTimesPs[${c}]`)));
+    const addresses=s.items.map(i=>JSON.stringify([i.id_path,i.term_id,i.bit??null]));
+    assert.equal(new Set(addresses).size,addresses.length,'One binding per canonical net');
+  });
+}
+const count=posts.length;
+receive('cursor',{timestamp:94500});assert.equal(posts.length,count,'Cursor feedback does not send an echo');
+receive('cursor',{timestamp:-1});assert.equal(evaluate('cycle'),6);
+receive('cursor',{timestamp:Number.MAX_SAFE_INTEGER+1});assert.equal(evaluate('cycle'),6);
+evaluate(`DATA.sides.forEach(side=>side.signals.adapter_fixture={width:4,msb:0,lsb:3,values:Array(DATA.cycles).fill(null),writes:[]}); choose('adapter_fixture');`);
+assert.equal(elements.get('referenceValue').textContent,'unavailable');
+assert.match(elements.get('selectionNote').textContent,/distinct from X\/Z/);
+evaluate(`DATA.sides[0].signals.adapter_fixture.values[6]='X01Z'`);
+assert.equal(evaluate("raw(0,'adapter_fixture[0]')"),'X');
+assert.equal(evaluate("raw(0,'adapter_fixture[3]')"),'Z');
+evaluate('delete DATA.sides[1].signals.adapter_fixture; updateInspector()');
+assert.equal(elements.get('candidateValue').textContent,'—');
+assert.match(elements.get('selectionNote').textContent,/only one side/);
+console.log('PASS: public time adapter, both API snapshots/frames, duplicate bindings, feedback safety, X/Z, unavailable and absent signals');

@@ -49,7 +49,9 @@ use Kepler-Formal `3f1648b`; the counterexamples and trial-10 control use
 or [download the standalone HTML](https://github.com/xtofalex/TR-1um_C4004_Clone2Build/raw/refs/heads/main/keplertech/docs/cex-demo.html)
 and open it locally. It includes both schematics, cycle controls,
 captured signal values, a timeline, RTL source inspection, and an expandable
-Surfer waveform viewer with a linked cursor. The downloaded schematic/timeline
+Surfer waveform viewer with a linked cursor. Values and reference mismatch colors now use
+the reusable `SignalTrace` API in naja-schematic. The shared time-selection
+adapter also accepts other waveform viewers. The downloaded schematic/timeline
 works offline; the Surfer panel is available on the hosted demo. No viewer
 installation is needed. GitHub's HTML file preview shows the source;
 use **Download raw file**. See [demo instructions](demo/README.txt).

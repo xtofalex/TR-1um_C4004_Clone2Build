@@ -1,0 +1,30 @@
+// Exercise the transport-independent contract with two unrelated mock viewers.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const source=fs.readFileSync(new URL('time_adapter.js',import.meta.url),'utf8');
+const {createTimeAdapter}=vm.runInNewContext(source+';({createTimeAdapter})');
+const times=[31000,41000,51000];
+const adapter=createTimeAdapter(times),first=[],second=[];
+times[0]=0; // the adapter owns a copy
+adapter.subscribe(selection=>first.push(selection));
+const unsubscribe=adapter.subscribe(selection=>second.push(selection));
+assert.equal(adapter.set_time(46000).cycle,1,'ties select the earlier sample');
+assert.equal(adapter.selection.requestedTime,46000);
+assert.equal(adapter.selection.sampleTime,41000);
+assert.equal(adapter.selection.exact,false);
+assert.equal(adapter.set_time(46001,{origin:'another-viewer'}).cycle,2);
+assert.equal(adapter.selection.origin,'another-viewer');
+assert.equal(adapter.set_time(0).sampleTime,31000);
+assert.equal(adapter.set_time(999999).sampleTime,51000);
+assert.equal(adapter.selectCycle(1).sampleTime,41000);
+assert.equal(adapter.selection.exact,true);
+assert.deepEqual(first,second,'both viewers receive the same selected sample');
+const count=first.length;
+adapter.set_time(41000);assert.equal(first.length,count,'duplicate cursor feedback does not loop');
+unsubscribe();adapter.selectCycle(0);assert.equal(second.length,count);
+for(const bad of [-1,1.5,NaN,Infinity,'41000',Number.MAX_SAFE_INTEGER+1])assert.throws(()=>adapter.set_time(bad),/Time/);
+for(const bad of [-1,3,1.5])assert.throws(()=>adapter.selectCycle(bad),/Cycle/);
+for(const bad of [[],[1,1],[2,1],[-1],[1.5]])assert.throws(()=>createTimeAdapter(bad),/Sample times/);
+assert(Object.isFrozen(adapter.selection));
+console.log('PASS: independent viewers, nearest samples, ties, bounds, exact time, feedback suppression and invalid timestamps');

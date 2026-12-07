@@ -9,15 +9,46 @@
     {
       "role": "reference",
       "mappedPins": 198,
-      "mappedRegisters": 20
+      "mappedRegisters": 20,
+      "boundNets": 140,
+      "validatedNetsPerFrame": [
+        19,
+        19,
+        19,
+        19,
+        19,
+        19,
+        19,
+        19,
+        19
+      ]
     },
     {
       "role": "candidate",
       "mappedPins": 198,
-      "mappedRegisters": 20
+      "mappedRegisters": 20,
+      "boundNets": 140,
+      "validatedNetsPerFrame": [
+        19,
+        19,
+        19,
+        19,
+        19,
+        19,
+        19,
+        19,
+        19
+      ]
     }
   ],
   "output": "/Users/xtof/WORK/TR-1um_C4004_Clone2Build/keplertech/docs/cex-demo.html",
   "formal_modified": false,
+  "value_api": {
+    "api": "SignalTrace",
+    "snapshot": "signal_values_response",
+    "revision": "70986cd5360bab37014d7d127e66f90c19002f82"
+  },
+  "value_snapshots": "PASS: every frame uses the public SignalTrace snapshot API",
+  "exported_values": "PASS: every linked net label and known mismatch color matches its API snapshot",
   "clickable_signal_links": "PASS: every clickable SVG signal has captured waveform values"
 }

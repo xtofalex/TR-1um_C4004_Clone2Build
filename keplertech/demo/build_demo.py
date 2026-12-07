@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from render_cex_reports import load_report_design
 from najaeda import naja
-from naja_schematic import protocol, render
+from naja_schematic import SignalTrace, protocol, render
 
 SVG = '{http://www.w3.org/2000/svg}'
 ET.register_namespace('', 'http://www.w3.org/2000/svg')
@@ -127,14 +127,20 @@ def read_vcd(path, sample_times):
     result = {}
     for name, signal in signals.items():
         history = events.get(signal['code'], [])
-        times = [t for t, _ in history]
+        changes = []
+        for time, bits in history:
+            fill = bits[0] if bits[0] in 'xz' else '0'
+            value = bits.rjust(signal['width'], fill).upper()
+            if changes and changes[-1][0] == time:
+                changes[-1] = (time, value)  # settled value after all events at this tick
+            else:
+                changes.append((time, value))
+        times = [t for t, _ in changes]
         values = []
         for time in sample_times:
             index = bisect.bisect_right(times, time) - 1
-            bits = history[index][1] if index >= 0 else 'x'
-            fill = bits[0] if bits[0] in 'xz' else '0'
-            values.append(bits.rjust(signal['width'], fill))
-        result[name] = {**signal, 'values': values}
+            values.append(changes[index][1] if index >= 0 else None)
+        result[name] = {**signal, 'values': values, 'changes': changes}
     return result
 
 
@@ -143,6 +149,8 @@ def signal_value(signals, key, cycle, bit=None):
     if signal is None:
         return None
     value = signal['values'][cycle]
+    if value is None:
+        return None
     if bit is not None:
         index = signal['left'] - bit if signal['left'] >= signal['right'] else bit - signal['left']
         if not 0 <= index < len(value):
@@ -214,14 +222,69 @@ def register_styles(top, side, signals):
     return styles, info
 
 
-def annotate_svg(svg, pins, registers):
+def captured_signals(signals):
+    """Convert replay captures to the public API without losing ranges or X/Z."""
+    return {key: dict(width=s['width'], msb=s['left'], lsb=s['right'], changes=s['changes'])
+            for key, s in signals.items()}
+
+
+def bind_trace(signals, pins, side, sample_times):
+    """Bind exact named pins; validate aliases before keeping one per canonical net."""
+    captures = captured_signals(signals)
+    bindings, resolved, aliases = [], {}, []
+    for pin in pins:
+        binding = dict(signal=pin['key'], label=pin['label'],
+                       id_path=pin['id_path'], term_id=pin['term_id'])
+        if pin['bit'] is not None:
+            binding['bit'] = pin['bit']
+        if signals[pin['key']]['width'] > 1:
+            binding['signal_bit'] = pin['net_bit']
+        # Both panels use the pristine capture as their comparison reference.
+        # In particular, "ref" in a reference-panel label never means the bug.
+        peer = pin['key'].replace(f'replay_demo.{side}.', 'replay_demo.A.', 1)
+        if peer in signals:
+            binding['reference'] = peer
+        used = {binding['signal'], *([binding['reference']] if 'reference' in binding else [])}
+        single = SignalTrace({key: captures[key] for key in used}, [binding])
+        item, = single.response(sample_times[0])['items']
+        address = (tuple(item['id_path']), item['term_id'], item.get('bit'))
+        if address in resolved:
+            previous = resolved[address]
+            for time in sample_times:
+                a, = single.response(time)['items']
+                b, = previous['trace'].response(time)['items']
+                if (a['value'], a.get('reference')) != (b['value'], b.get('reference')):
+                    raise ValueError(f'Conflicting capture aliases: {pin["signal"]}, {previous["signal"]}')
+            aliases.append(dict(signal=pin['signal'], canonicalSignal=previous['signal']))
+            continue
+        bindings.append(binding)
+        resolved[address] = dict(pin, trace=single, address=item)
+    return SignalTrace(captures, bindings), list(resolved.values()), aliases
+
+
+def driver_key(item, top):
+    """Match SVG driver metadata, independently of the visible value label."""
+    path = protocol.get_path(top, item['id_path'])
+    model = top if path.empty() else path.getModel()
+    term = model.getTermByID(item['term_id'])
+    name = term.getName() or f'<pin #{item["term_id"]}>'
+    if 'bit' in item:
+        name += f'[{item["bit"]}]'
+    return ','.join(map(str, item['id_path'])), name
+
+
+def annotate_svg(svg, pins, registers, top):
     root = ET.fromstring(svg)
-    by_label = {p['label']: p for p in pins}
+    by_driver = {driver_key(p['address'], top): p for p in pins}
     by_ids = {','.join(map(str, r['id_path'])): r for r in registers}
     for group in root.iter(SVG + 'g'):
         item = None
         if group.get('class') == 'net':
-            item = by_label.get(group.get('data-label'))
+            driver = group.get('data-driver', '')
+            terminal = (json.loads(group.get('data-driver-json'))['terminal']
+                        if group.get('data-driver-json') else
+                        driver.rsplit(':', 1)[-1] if 'data-driver-id-path' in group.attrib else driver)
+            item = by_driver.get((group.get('data-driver-id-path', ''), terminal))
         elif group.get('class') == 'instance':
             item = by_ids.get(group.get('data-id-path'))
         if item:
@@ -230,6 +293,32 @@ def annotate_svg(svg, pins, registers):
             group.set('role', 'button')
             group.set('aria-label', 'Inspect ' + item['signal'])
     return ET.tostring(root, encoding='unicode')
+
+
+def validate_frame(svg, snapshot, pins, top):
+    """Check the exported labels and known mismatch colors against API samples."""
+    by_label = {item['label']: item for item in snapshot['items']}
+    by_driver = {driver_key(p['address'], top): by_label[p['label']] for p in pins}
+    count = 0
+    for group in ET.fromstring(svg).iter(SVG + 'g'):
+        if group.get('class') != 'net' or not group.get('data-signal'):
+            continue
+        driver = group.get('data-driver', '')
+        terminal = (json.loads(group.get('data-driver-json'))['terminal']
+                    if group.get('data-driver-json') else
+                    driver.rsplit(':', 1)[-1] if 'data-driver-id-path' in group.attrib else driver)
+        item = by_driver[(group.get('data-driver-id-path', ''), terminal)]
+        text = f'{item["label"]} = {item["value"] if item["value"] is not None else "unavailable"}'
+        if 'reference' in item:
+            text += f' (ref {item["reference"] if item["reference"] is not None else "unavailable"})'
+        assert group.get('data-label') == text, (group.attrib, item)
+        known = all(v is not None and not set(v) - set('01')
+                    for v in (item['value'], item.get('reference')))
+        if known and item['value'] != item['reference']:
+            assert any(e.get('stroke') == 'rgb(230,60,60)' for e in group.iter()), item
+        count += 1
+    assert count, 'No captured API values reached the SVG'
+    return count
 
 
 def build(report_path, output, work):
@@ -251,6 +340,11 @@ def build(report_path, output, work):
                 formalReference='RTL 01', demoReference='Pristine RTL 03',
                 waveform=dict(vcd=vcd, sampleTimesPs=sample_times,
                               timescale='1 ps', resetCycles=report['reset']['cycles']))
+    schematic_root = Path(render.__file__).resolve().parents[2]
+    data['versions']['signalValues'] = dict(
+        api='SignalTrace', snapshot='signal_values_response',
+        revision=command(['git', 'rev-parse', 'HEAD'], schematic_root).strip())
+    captured = SignalTrace(captured_signals(signals), unit='ps', bindings=[])
     demo_designs = [{**report['designs'][0], 'files': [{'path': str(pristine)}]}, report['designs'][1]]
     for index, (design, side) in enumerate(zip(demo_designs, ['A', 'B'])):
         os.chdir(work)
@@ -261,27 +355,27 @@ def build(report_path, output, work):
         labels, registers = register_styles(top, side, signals)
         if not pins or not registers:
             raise RuntimeError('No RTL signal/register mappings found')
+        trace, bound_pins, aliases = bind_trace(signals, pins, side, sample_times)
+        # Host styling gives a stable base; values and mismatch colors belong
+        # to SignalTrace and the native snapshot renderer.
+        style = labels + [dict(kind='net', color='#175cd3', width=2,
+                               **{k: p['address'][k] for k in ('id_path', 'term_id', 'bit')
+                                  if k in p['address']}) for p in bound_pins]
         source_path = (report_path.parent / design['files'][0]['path']).resolve()
         source = source_path.read_text().splitlines()
         traces = [( [], m['port'], m['bit']) for m in report['mismatches']]
-        frames = []
+        frames, snapshots, validated_nets = [], [], []
         with render.Renderer() as renderer:
             for cycle in range(cycles):
-                style = list(labels)
-                for pin in pins:
-                    value = signal_value(signals, pin['key'], cycle, pin['net_bit'])
-                    peer_key = pin['key'].replace(f'replay_demo.{side}.', f'replay_demo.{"B" if side == "A" else "A"}.', 1)
-                    peer = signal_value(signals, peer_key, cycle, pin['net_bit'])
-                    differs = peer is not None and peer != value and not set(peer + value) & set('XZ')
-                    color = '#b42318' if differs else '#8b94a3' if set(value) & set('XZ') else '#175cd3'
-                    label = f'{pin["label"]} = {value}'
-                    style.append({k: pin[k] for k in ('kind', 'id_path', 'term_id', 'bit')} |
-                                 dict(label=label, color=color, width=3 if differs else 2))
                 options = dict(hide_ui_glyphs=True, instance_label='name')
-                pushes = render.drawing_pushes(traces=traces, style=style, view_options=options)
+                pushes = render.drawing_pushes(traces=traces, style=style, view_options=options,
+                                               signal_trace=trace, trace_time=sample_times[cycle])
+                snapshot, = [p for p in pushes if p.get('response') == 'signal_values_response']
+                snapshots.append(snapshot)
                 svg = renderer.render(pushes)
-                decorated = [{**p, 'label': f'{p["label"]} = {signal_value(signals, p["key"], cycle, p["net_bit"])}'} for p in pins]
-                frames.append(annotate_svg(svg, decorated, registers))
+                svg = annotate_svg(svg, bound_pins, registers, top)
+                validated_nets.append(validate_frame(svg, snapshot, bound_pins, top))
+                frames.append(svg)
                 print(f'{design["role"]}: rendered cycle {cycle}', flush=True)
         side_signals = {}
         prefix = f'replay_demo.{side}.'
@@ -302,10 +396,13 @@ def build(report_path, output, work):
                                 if re.search(r'\b(?:reg|wire|input|output)\b[^;=]*\b' + re.escape(leaf) + r'\b', line)), None)
             writes = [i + 1 for i, line in source_lines
                       if re.search(r'\b' + re.escape(leaf) + r'\s*(?:\[[^\]]+\]\s*)?<=', line.split('//', 1)[0])]
-            side_signals[name] = dict(values=[v.upper() for v in entry['values']], width=entry['width'],
+            side_signals[name] = dict(values=[captured.value_at(key, time) for time in sample_times],
+                                      width=entry['width'], msb=entry['left'], lsb=entry['right'],
                                       line=declaration, writes=writes)
         data['sides'].append(dict(role=design['role'], sourceName=source_path.name,
                                   source=source, signals=side_signals, frames=frames,
+                                  snapshots=snapshots, boundNets=len(bound_pins), aliases=aliases,
+                                  validatedNetsPerFrame=validated_nets,
                                   mappedPins=len(pins), mappedRegisters=len(registers)))
     for m in report['mismatches']:
         for side, role in zip(data['sides'], ['reference', 'candidate']):
@@ -318,14 +415,18 @@ def build(report_path, output, work):
                     assert group.get('data-signal') in side['signals'], group.get('data-signal')
     payload = json.dumps(data, separators=(',', ':')).replace('<', '\\u003c')
     template = (Path(__file__).parent / 'demo.html').read_text()
+    adapter = (Path(__file__).parent / 'time_adapter.js').read_text()
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(template.replace('/*DEMO_DATA*/null', payload))
+    output.write_text(template.replace('/*DEMO_DATA*/null', payload).replace('/*TIME_ADAPTER*/', adapter))
     output.with_name('replay.vcd').write_text(vcd)
     audit = dict(report=str(report_path), replay='PASS: all formal mismatch values reproduced',
                  demo_reference=str(pristine), original_reference_replay='PASS: pristine RTL03 matches every binary-defined RTL01 output at each sampled cycle',
                  sample='After input settling, before the next rising edge; report reset prefix replayed first',
-                 cycles=cycles, sides=[{k: s[k] for k in ('role','mappedPins','mappedRegisters')} for s in data['sides']],
+                 cycles=cycles, sides=[{k: s[k] for k in ('role','mappedPins','mappedRegisters','boundNets','validatedNetsPerFrame')} for s in data['sides']],
                  output=str(output), formal_modified=False,
+                 value_api=data['versions']['signalValues'],
+                 value_snapshots='PASS: every frame uses the public SignalTrace snapshot API',
+                 exported_values='PASS: every linked net label and known mismatch color matches its API snapshot',
                  clickable_signal_links='PASS: every clickable SVG signal has captured waveform values')
     (work / 'validation.json').write_text(json.dumps(audit, indent=2) + '\n')
     output.with_name(output.stem + '-validation.json').write_text(json.dumps(audit, indent=2) + '\n')

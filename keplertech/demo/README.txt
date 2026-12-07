@@ -22,7 +22,9 @@ What it demonstrates
     named register boxes, sampled RTL values, and a signal timeline.
   - Click a named wire or register to select its signal, inspect its values,
     and browse declarations and assignments in the embedded RTL source.
-  - Values come from Icarus simulation; X/Z is preserved. Anonymous operator
+  - Values come from Icarus simulation, sampled and rendered through the
+    reusable naja-schematic SignalTrace API. X/Z and unavailable are distinct.
+    Anonymous operator
     nets without a named RTL waveform mapping are deliberately left unvalued.
 
 Suggested demo (about one minute)
@@ -74,10 +76,17 @@ Provenance and validation
   Naja source/elaboration matches the formal build (2296d334).
 
   See ../docs/cex-demo-validation.json for replay and SVG-link checks.
-  test_demo.py checks VCD aliases, simultaneous changes, unknowns, and bus
-  direction. check_controls.mjs exercises the generated control logic in Node
+  test_demo.py checks VCD aliases, simultaneous changes, X/Z, unavailable
+  samples, declared bus direction and conversion into SignalTrace captures.
+  All 18 frames are generated with signal_values_response snapshots; build
+  validation checks every linked net label and known mismatch color against
+  the snapshot. There are 140 canonical net bindings per design from 198
+  named pin mappings. The 58 aliases are checked at every recorded sample
+  before a single binding per net is retained. check_controls.mjs exercises the generated control logic in Node
   with a minimal DOM harness; it does not validate browser layout or geometry.
-  Browser inspection was blocked by unavailable browser access in this session.
+  A fresh native browser inspection was attempted, but concurrent user activity
+  caused automation to stop before the new page could be inspected. Browser
+  layout and the actual WebGL viewer remain unverified in this update.
 
 Build from the repository root with the installed source builds:
   sh keplertech/demo/build_demo.sh
@@ -85,15 +94,56 @@ Build from the repository root with the installed source builds:
 Requirements: Icarus (iverilog/vvp), Python 3.15 with the already built Naja
 extension, and naja-schematic's Python source and headless renderer under
 keplertech/tools/. The shell wrapper selects these exact existing builds.
-No invocation or source modification of Kepler-Formal is needed. The schematic
-tool is unchanged too; this adapter uses its existing rendering/style APIs.
+No invocation or source modification of Kepler-Formal is needed. This version
+requires naja-schematic with the SignalTrace API (70986cd, draft PR #119):
+  https://github.com/keplertech/naja-schematic/pull/119
+The Python source and headless renderer must both include this change; no
+released package with the API is assumed. The wrapper uses the existing local
+source checkout and renderer under tools/naja-schematic-latest/.
 
 Generated replay Verilog, VCD and logs live in ignored tools/cex-demo/.
 Only the latest HTML and validation summary are generated under docs/.
 
 Check the generated control logic:
+  node keplertech/demo/check_time_adapter.mjs
   node keplertech/demo/check_controls.mjs
   node keplertech/demo/check_surfer.mjs
+
+
+Viewer-independent time selection
+  time_adapter.js has no DOM, transport, or waveform-viewer dependency. It
+  exposes set_time(timestamp), selectCycle(index), subscribe(callback), and
+  the latest selection. The published page exposes it as window.cexReplay:
+
+    window.cexReplay.set_time(94500);
+    const unsubscribe = window.cexReplay.subscribe(selection => {
+      console.log(selection.requestedTime, selection.sampleTime);
+    });
+
+  Times are nonnegative safe-integer picosecond ticks in this demo. Selection
+  chooses the nearest recorded sample, ties going to the earlier one; times
+  outside the range choose its nearest endpoint. Invalid and unsafe times
+  are rejected. Duplicate selections do not send cursor feedback repeatedly.
+  The sample label always shows the actual schematic sample and, when it
+  differs, the requested cursor time. A different waveform viewer can use
+  this same contract. check_time_adapter.mjs exercises it with two independent
+  mock viewers; check_controls.mjs verifies it drives both schematic panels.
+
+  To keep sharing as one offline HTML file, the build renders each settled
+  sample using drawing_pushes(signal_trace=..., trace_time=...). It embeds
+  the typed API snapshots beside the SVGs. Time selection in the downloaded
+  page chooses those pre-rendered samples; it does not run a Python session
+  or native schematic engine in the browser. A live host can instead subscribe
+  and call its session.set_time(selection.sampleTime). Snapshot exports have
+  no previous selection and therefore do not include [changed] markers.
+
+  SVG click targets use canonical driver metadata, independently of the
+  displayed value text. Host styles only set stable base colors, widths and
+  register names; SignalTrace and the native snapshot renderer own sampled
+  value text, unavailable/X/Z handling and reference-mismatch coloring. Both
+  panels use pristine RTL03 captures as the comparison reference: ref in a
+  net label always means the pristine value; known candidate differences are
+  red. Unknown and unavailable samples never become known mismatches.
 
 Scope
   This is a fixed-cone prototype with HTML controls around real schematic

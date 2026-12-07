@@ -6,6 +6,8 @@ on:
     paths:
       - .github/workflows/pages.yml
       - keplertech/docs/**
+      - keplertech/demo/time_adapter.js
+      - keplertech/demo/check_time_adapter.mjs
       - keplertech/demo/check_controls.mjs
       - keplertech/demo/check_surfer.mjs
   workflow_dispatch:
@@ -30,6 +32,7 @@ jobs:
       - uses: actions/checkout@v6
       - name: Check demo controls
         run: |
+          node keplertech/demo/check_time_adapter.mjs
           node keplertech/demo/check_controls.mjs
           node keplertech/demo/check_surfer.mjs
       - name: Prepare standalone demo
