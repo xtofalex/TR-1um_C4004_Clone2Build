@@ -212,3 +212,8 @@ Waveform selection fix
   for u_core.__naja_net_124. The final screenshot attempt failed after the
   browser session expired; full visual row-position verification remains
   incomplete. The distributed viewer JS/WASM remain unmodified.
+
+Anonymous wire labels show only their sampled value (0/1/X/Z), without generated
+net names. Exact IDs and waveform paths remain in internal mapping metadata,
+so wire selection and waveform focus continue to work. Named RTL wires retain
+their names and reference values.

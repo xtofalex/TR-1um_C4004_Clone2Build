@@ -188,3 +188,13 @@ svg.events.pointerdown(event);svg.events.pointermove({...event,clientX:30});svg.
 assert.equal(evaluate('selected'),'bus_d','Panning never selects a wire');
 svg.events.click({...event,detail:0});assert.equal(evaluate('selected'),generated,'Accessibility clicks select the focused schematic control');
 console.log('PASS: pointer selection, pan suppression and accessible schematic clicks');
+let anonymousLabels=0;
+for(const svg of evaluate('DATA.sides[1].frames'))for(const group of svg.matchAll(/<g\b([^>]*)>/g)){
+  const name=group[1].match(/data-signal="([^"]+)"/)?.[1];
+  if(!name||!evaluate(`DATA.sides[1].signals[${JSON.stringify(name)}]?.anonymous`))continue;
+  const label=group[1].match(/data-label="([^"]*)"/)?.[1];
+  assert.match(label,/^(?:[01XZ]+|unavailable)$/,'Anonymous wire labels contain only captured values');
+  anonymousLabels++;
+}
+assert(anonymousLabels>0);
+console.log('PASS: anonymous wire labels show values only while their signal mappings remain intact');

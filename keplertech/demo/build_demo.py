@@ -233,7 +233,7 @@ def bind_trace(signals, pins, side, sample_times):
     captures = captured_signals(signals)
     bindings, resolved, aliases = [], {}, []
     for pin in pins:
-        binding = dict(signal=pin['key'], label=pin['label'],
+        binding = dict(signal=pin['key'], label='' if pin.get('anonymous') else pin['label'],
                        id_path=pin['id_path'], term_id=pin['term_id'])
         if pin['bit'] is not None:
             binding['bit'] = pin['bit']
@@ -276,8 +276,13 @@ def driver_key(item, top):
     return ','.join(map(str, item['id_path'])), name
 
 
+def address_key(item):
+    return tuple(item['id_path']), item['term_id'], item.get('bit')
+
+
 def value_label(item):
-    text = f'{item["label"]} = {item["value"] if item["value"] is not None else "unavailable"}'
+    prefix = f'{item["label"]} = ' if item['label'] else ''
+    text = prefix + (item['value'] if item['value'] is not None else 'unavailable')
     if 'reference' in item:
         text += f' (ref {item["reference"] if item["reference"] is not None else "unavailable"})'
     return text
@@ -286,7 +291,8 @@ def value_label(item):
 def annotate_svg(svg, pins, registers, top, snapshot):
     root = ET.fromstring(svg)
     by_driver = {driver_key(a, top): p for p in pins for a in p['pin_addresses']}
-    by_label = {value_label(item): p for p in pins for item in snapshot['items'] if item['label'] == p['label']}
+    by_address = {address_key(item): item for item in snapshot['items']}
+    by_label = {value_label(by_address[address_key(p['address'])]): p for p in pins if not p.get('anonymous')}
     by_ids = {','.join(map(str, r['id_path'])): r for r in registers}
     for group in root.iter(SVG + 'g'):
         item = None
@@ -314,9 +320,9 @@ def annotate_svg(svg, pins, registers, top, snapshot):
 
 def validate_frame(svg, snapshot, pins, top):
     """Check the exported labels and known mismatch colors against API samples."""
-    by_label = {item['label']: item for item in snapshot['items']}
-    by_driver = {driver_key(a, top): by_label[p['label']] for p in pins for a in p['pin_addresses']}
-    by_text = {value_label(item): item for item in snapshot['items']}
+    by_address = {address_key(item): item for item in snapshot['items']}
+    by_driver = {driver_key(a, top): by_address[address_key(p['address'])] for p in pins for a in p['pin_addresses']}
+    by_text = {value_label(item): item for item in snapshot['items'] if item['label']}
     count = 0
     for group in ET.fromstring(svg).iter(SVG + 'g'):
         if group.get('class') != 'net' or not group.get('data-signal'):
@@ -406,14 +412,14 @@ def build(report_path, output, work):
                 # accepts explicit aliases; retain the API's sampled value and
                 # attach it to each verified constant endpoint.
                 occupied = {(tuple(i['id_path']), i['term_id'], i.get('bit')) for i in snapshot['items']}
-                by_label = {i['label']: i for i in snapshot['items']}
+                by_address = {address_key(i): i for i in snapshot['items']}
                 for pin in bound_pins:
                     if not pin.get('constant'):
                         continue
                     for address in pin['pin_addresses']:
                         key = (tuple(address['id_path']), address['term_id'], address.get('bit'))
                         if key not in occupied:
-                            snapshot['items'].append({**by_label[pin['label']], **address})
+                            snapshot['items'].append({**by_address[address_key(pin['address'])], **address})
                             occupied.add(key)
                 snapshots.append(snapshot)
                 svg = renderer.render(pushes)
