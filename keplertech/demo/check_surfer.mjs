@@ -24,19 +24,26 @@ for(const name of ['start_wcp','next_wcp_sc_message','handle_wcp_cs_message','ge
 // Test the adapter against a deterministic WCP endpoint; the actual WebGL
 // viewer still requires a real browser for visual/runtime verification.
 let waiting=null,queue=[],handlers={},commands=[],messages=[],intervals=[],timestamp=111000;
+let nextId=40,rows=[];const injected=[];const generated='replay_demo.netlist_candidate.u_core.__cex_net_124';
 const push=message=>{const encoded=JSON.stringify(message);if(waiting){const resolve=waiting;waiting=null;resolve(encoded);}else queue.push(encoded);};
 const window={addEventListener:(kind,fn)=>handlers[kind]=fn};
 const error={textContent:''};
 const parent={postMessage:message=>messages.push(message)};
 const command=async encoded=>{const m=JSON.parse(encoded);commands.push(m);
-  if(m.type==='greeting')push({type:'greeting',version:'0',commands:[]});
-  else{if(m.command==='set_cursor')timestamp=m.timestamp;push({type:'response',command:m.command==='add_variables'?'add_variables':'ack',ids:[]});if(m.command==='load')push({type:'event',event:'waveforms_loaded'});}
+  if(m.type==='greeting'){push({type:'greeting',version:'0',commands:[]});return;}
+  if(m.command==='set_cursor')timestamp=m.timestamp;
+  if(m.command==='add_variables'){
+    const ids=m.variables.filter(name=>['replay_demo.clk',generated].includes(name)).map(name=>{const row={name,id:nextId++};rows.push(row);return row.id;});
+    push({type:'response',command:'add_variables',ids});
+  }else if(m.command==='get_item_list')push({type:'response',command:'get_item_list',ids:rows.map(r=>r.id)});
+  else{if(m.command==='add_markers')rows.push({id:900},{id:901});push({type:'response',command:'ack'});}
+  if(m.command==='load')push({type:'event',event:'waveforms_loaded'});
 };
 const context=vm.createContext({window,parent,location:{origin:'https://demo.test',href:'https://demo.test/surfer/'},document:{hidden:false,getElementById:()=>error},
   URL,Blob,console,Date,JSON,Number,Promise,setInterval:fn=>intervals.push(fn),
   init:async()=>{},start_wcp:async()=>{},get_state:async()=>`cursor: Some((1, [${timestamp}]))`,
   handle_wcp_cs_message:command,next_wcp_sc_message:()=>queue.length?Promise.resolve(queue.shift()):new Promise(resolve=>waiting=resolve),
-  inject_message:encoded=>{if(JSON.parse(encoded).LoadWaveformFileFromUrl)push({type:'event',event:'waveforms_loaded'});},parseCursor});
+  inject_message:encoded=>{injected.push(JSON.parse(encoded));if(JSON.parse(encoded).LoadWaveformFileFromUrl)push({type:'event',event:'waveforms_loaded'});},parseCursor});
 const source=fs.readFileSync(new URL('bridge.mjs',base),'utf8').replace(/^import .*?;\n/gm,'');
 await vm.runInContext('(async()=>{'+source+'})()',context);
 const tick=async()=>{for(let i=0;i<30;i++)await new Promise(resolve=>setImmediate(resolve));};
@@ -51,3 +58,21 @@ assert(messages.some(m=>m.kind==='cursor'&&m.timestamp===94500));
 handlers.message({source:parent,origin:'https://demo.test',data:{channel:'cex-surfer',kind:'cursor',timestamp:91000}});
 await tick();assert.equal(timestamp,91000);
 console.log('PASS: Surfer binary integrity/exports, WCP handshake, trace setup, cursor synchronization, and timestamp parsing');
+
+handlers.message({source:parent,origin:'https://demo.test',data:{channel:'cex-surfer',kind:'add-signals',signals:[generated],selection:'u_core.__naja_net_124'}});
+await tick();
+const item=rows.find(row=>row.name===generated);
+assert(item,'The viewer returned a real displayed-item ID');
+assert(commands.some(c=>c.command==='focus_item'&&c.id===item.id));
+assert(injected.some(m=>m.ScrollToItem===rows.indexOf(item)),'Scroll with the visible row index, not its opaque ID');
+assert(messages.some(m=>m.kind==='signals-selected'&&m.selection==='u_core.__naja_net_124'));
+const addedCount=commands.filter(c=>c.command==='add_variables').length;
+handlers.message({source:parent,origin:'https://demo.test',data:{channel:'cex-surfer',kind:'add-signals',signals:[generated],selection:'again'}});
+await tick();assert.equal(commands.filter(c=>c.command==='add_variables').length,addedCount,'Repeat selections focus existing rows without adding duplicates');
+assert(messages.some(m=>m.kind==='signals-selected'&&m.selection==='again'));
+handlers.message({source:parent,origin:'https://demo.test',data:{channel:'cex-surfer',kind:'add-signals',signals:['missing'],selection:'missing'}});
+await tick();assert(messages.some(m=>m.kind==='signal-error'&&/not found/.test(m.message)),'Missing variable IDs are reported rather than silently marked as added');
+rows=rows.filter(row=>row.id!==item.id);
+handlers.message({source:parent,origin:'https://demo.test',data:{channel:'cex-surfer',kind:'add-signals',signals:[generated],selection:'restored'}});
+await tick();assert(messages.some(m=>m.kind==='signals-selected'&&m.selection==='restored'),'A row manually removed in the viewer can be added again');
+console.log('PASS: actual item IDs, automatic focus/scroll, repeated selection, missing signals, recovery and host feedback');

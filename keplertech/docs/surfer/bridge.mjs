@@ -6,14 +6,47 @@ const origin=location.origin;
 const notify=(kind,extra={})=>parent.postMessage({channel:'cex-surfer',kind,...extra},origin);
 const error=document.getElementById('error');
 let config=null,loaded=false,lastCursor=null,pendingCursor=null;
-let requests=[],active=null,added=new Set();
+let requests=[],active=null,added=new Map(),signalWork=Promise.resolve();
 function sendCommand(command){return new Promise((resolve,reject)=>{requests.push({command,resolve,reject});flush();});}
 function flush(){if(active||!requests.length)return;active=requests.shift();handle_wcp_cs_message(JSON.stringify({type:'command',...active.command})).catch(fail);}
 function fail(reason){error.textContent='Surfer: '+String(reason);notify('error',{message:String(reason)});if(active){active.reject(reason);active=null;}}
 window.on_surfer_error=fail;
 window.surfer_notify_host=()=>{};
 function setCursor(timestamp){if(!Number.isSafeInteger(timestamp)||timestamp<0)return;pendingCursor={timestamp,until:Date.now()+2000};lastCursor=timestamp;return sendCommand({command:'set_cursor',timestamp});}
-async function addSignals(names){const fresh=names.filter(name=>!added.has(name));if(!fresh.length)return;await sendCommand({command:'add_variables',variables:fresh});fresh.forEach(name=>added.add(name));}
+function addSignals(names,{focus=false,selection=null}={}){
+  const work=async()=>{
+    const unique=[...new Set(names)];
+    if(!unique.length)throw new Error('No captured waveform is mapped to this signal');
+    if(focus){
+      const current=await sendCommand({command:'get_item_list'});
+      for(const [name,id] of added)if(!current.ids.includes(id))added.delete(name);
+    }
+    for(const name of unique){
+      if(added.has(name))continue;
+      // The viewer may silently skip an unknown variable. Add individually
+      // so each returned opaque item ID is verified against its exact name.
+      const response=await sendCommand({command:'add_variables',variables:[name]});
+      if(response.command!=='add_variables'||response.ids?.length!==1)throw new Error('Waveform signal not found: '+name);
+      added.set(name,response.ids[0]);
+    }
+    const ids=unique.map(name=>added.get(name));
+    if(focus){
+      await sendCommand({command:'focus_item',id:ids[0]});
+      // Focus only highlights a row. ScrollToItem uses its visible position,
+      // never the opaque ID returned by the control protocol.
+      await get_state();
+      const view=await sendCommand({command:'get_item_list'});
+      const index=view.ids.indexOf(ids[0]);
+      if(index<0)throw new Error('Selected waveform row is no longer displayed');
+      inject_message(JSON.stringify({ScrollToItem:index}));
+      await get_state();
+      notify('signals-selected',{selection,signals:unique,ids});
+    }
+  };
+  const pending=signalWork.then(work);
+  signalWork=pending.catch(()=>{});
+  return pending;
+}
 async function initializeView(){
   if(!config||loaded)return;
   loaded=true;
@@ -51,7 +84,11 @@ window.addEventListener('message',event=>{
     config=message;
     void sendCommand({command:'load',source:url.href}).catch(fail);
   }else if(message.kind==='cursor'&&loaded){void setCursor(message.timestamp).catch(fail);}
-  else if(message.kind==='add-signals'&&loaded){void addSignals(message.signals).catch(fail);}
+  else if(message.kind==='add-signals'&&loaded){
+    void addSignals(message.signals,{focus:true,selection:message.selection}).catch(reason=>{
+      notify('signal-error',{selection:message.selection,message:String(reason)});
+    });
+  }
   else if(message.kind==='fit'&&loaded){void sendCommand({command:'set_viewport_range',start:config.start,end:config.end}).catch(fail);}
 });
 async function poll(){

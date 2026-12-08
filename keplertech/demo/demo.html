@@ -20,7 +20,7 @@ main{padding:18px 22px;max-width:2100px;margin:auto}.transport{background:white;
 <article class="panel"><div class="panelhead"><div><h2>Reference · pristine RTL 03</h2><small>Same implementation, without the mutation · <span id="coverage0"></span></small></div><div class="tools"><button data-focus="0">Focus signal</button><button data-fit="0">Fit</button></div></div><div class="viewport" id="view0" aria-label="Reference schematic"></div></article>
 <article class="panel"><div class="panelhead"><div><h2>Candidate · RTL 03 bug</h2><small>Netlist replay · <span id="coverage1"></span></small></div><div class="tools"><button data-focus="1">Focus signal</button><button data-fit="1">Fit</button></div></div><div class="viewport" id="view1" aria-label="Candidate schematic"></div></article>
 </section>
-<section class="panel wavepanel" aria-label="Waveform viewer"><div class="panelhead"><h2>Waveforms · Surfer</h2><div class="tools"><button id="openWave">Open waveforms</button><button id="fitWave" disabled>Fit trace</button><button id="addWave" disabled>Add selected signal</button><button id="downloadWave">Download VCD</button></div></div><div class="wavebody"><div id="waveStatus" role="status">Open the full waveform viewer to inspect both designs through time.</div><p id="waveHelp">Reference and candidate signals are paired. Cycle controls move the waveform cursor; moving the cursor selects the nearest settled schematic sample. The first 30 ns are reset.</p></div><iframe id="surferFrame" title="Surfer waveform viewer for both replayed designs" hidden></iframe></section>
+<section class="panel wavepanel" aria-label="Waveform viewer"><div class="panelhead"><h2>Waveforms · Surfer</h2><div class="tools"><button id="openWave">Open waveforms</button><button id="fitWave" disabled>Fit trace</button><button id="addWave" disabled>Add selected signal</button><button id="downloadWave">Download VCD</button></div></div><div class="wavebody"><div id="waveStatus" role="status">Open the full waveform viewer to inspect both designs through time.</div><div id="waveSelectionStatus" role="status"></div><p id="waveHelp">Click a schematic signal to select and reveal its waveform row. Named reference and candidate signals are paired; generated nets use the candidate replay. Cycle controls move the waveform cursor; moving the cursor selects the nearest settled schematic sample. The first 30 ns are reset.</p></div><iframe id="surferFrame" title="Surfer waveform viewer for both replayed designs" hidden></iframe></section>
 <section class="lower">
 <article class="panel"><div class="panelhead"><h2 class="section-title">Signal timeline</h2><small>Reference / candidate · click a cycle</small></div><div class="timeline" id="timeline"></div><div class="cellhint">Values are hexadecimal for buses, binary for single bits. X/Z is preserved; unavailable means no sample yet. — means no capture is mapped on that side.</div><form class="search" id="addSignal"><input id="signalInput" list="signalList" placeholder="Find an RTL signal…" aria-label="Find an RTL signal"><datalist id="signalList"></datalist><button>Add signal</button></form></article>
 <article class="panel"><div class="panelhead"><h2 class="section-title">Signal & source</h2><small>Captured from simulation</small></div><div class="inspector"><div class="selectedname" id="selectedName"></div><small id="captureInfo"></small><div class="readings"><div class="reading"><small>REFERENCE</small><strong id="referenceValue"></strong></div><div class="reading"><small>CANDIDATE</small><strong id="candidateValue"></strong></div></div><div id="selectionNote"></div><div class="source-tabs"><button id="sourceRef" data-source="0">Reference source</button><button id="sourceCand" data-source="1">Candidate source</button></div><div id="sourceName"></div><select id="sourceLocation" aria-label="Source location"></select><pre id="source"></pre></div></article>
@@ -37,6 +37,7 @@ let cycle=DATA.badCycle,selected='bus_d',sourceSide=1,timer=null,sourceLine=null
 const cameras=[null,null];
 let waveReady=false,waveStarted=false;
 const waveOrigin=location.origin;
+const waveformRevision=DATA.netlistReplay.files['candidate.v'].slice(0,12)+'-focus1';
 const waveSignals=name=>DATA.sides.flatMap((side,index)=>{const entry=side.signals[baseName(name)];return !entry||entry.origin==='netlist constant'?[]:[entry.waveformPath??('replay_demo.'+['reference','candidate'][index]+'.'+baseName(name))];});
 function postWave(kind,extra={}){if(waveStarted)$('surferFrame').contentWindow.postMessage({channel:'cex-surfer',kind,...extra},waveOrigin);}
 function syncWaveCursor(){if(waveReady)postWave('cursor',{timestamp:DATA.waveform.sampleTimesPs[cycle]});}
@@ -50,13 +51,16 @@ function format(v){if(v===null)return 'unavailable';if(/[XZ]/.test(v)||v.length<
 function reading(side,name,c=cycle){return signalEntry(side,name)?format(raw(side,name,c)):'—';}
 function differs(a,b){return a!==null&&b!==null&&!/[XZ]/.test(a+b)&&a!==b;}
 function baseName(n){return n.replace(/\[-?\d+\]$/,'');}
-function choose(name){selected=baseName(name);sourceLine=null;if(!watched.includes(selected)&&allSignals.includes(selected))watched.push(selected);updateInspector();updateTimeline();markSelection();if(waveReady)postWave('add-signals',{signals:waveSignals(selected)});}
+function selectWaveform(){const signals=waveSignals(selected);$('waveSelectionStatus').textContent=!signals.length?'This is a declared constant; it has no separate captured waveform.':waveReady?'Selecting '+selected+' in waveforms…':'Open waveforms to view '+selected+'.';if(waveReady&&signals.length){$('surferFrame').hidden=false;$('openWave').textContent='Hide waveforms';postWave('add-signals',{signals,selection:selected});}}
+function choose(name){selected=baseName(name);sourceLine=null;if(!watched.includes(selected)&&allSignals.includes(selected))watched.push(selected);updateInspector();updateTimeline();markSelection();selectWaveform();}
 function setCamera(side,box){cameras[side]=box;const svg=$('view'+side).querySelector('svg');if(svg)svg.setAttribute('viewBox',box.join(' '));}
 function wireView(side){const host=$('view'+side),svg=host.querySelector('svg');if(cameras[side])svg.setAttribute('viewBox',cameras[side].join(' '));else cameras[side]=svg.getAttribute('viewBox').split(/[ ,]+/).map(Number);let drag=null,moved=false;
  svg.addEventListener('wheel',e=>{e.preventDefault();const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse()),b=cameras[side],f=e.deltaY>0?1.18:1/1.18;setCamera(side,[q.x+(b[0]-q.x)*f,q.y+(b[1]-q.y)*f,b[2]*f,b[3]*f]);},{passive:false});
- svg.addEventListener('pointerdown',e=>{if(e.button!==0)return;moved=false;drag={x:e.clientX,y:e.clientY,b:[...cameras[side]]};svg.setPointerCapture(e.pointerId);});
+ svg.addEventListener('pointerdown',e=>{if(e.button!==0)return;moved=false;drag={x:e.clientX,y:e.clientY,b:[...cameras[side]],target:e.target.closest('[data-signal]')};svg.setPointerCapture(e.pointerId);});
  svg.addEventListener('pointermove',e=>{if(!drag)return;const rect=svg.getBoundingClientRect(),scale=Math.max(drag.b[2]/rect.width,drag.b[3]/rect.height),dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;setCamera(side,[drag.b[0]-dx*scale,drag.b[1]-dy*scale,drag.b[2],drag.b[3]]);});
- svg.addEventListener('pointerup',e=>{drag=null;if(!moved){const p=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-signal]');if(p)choose(p.dataset.signal);}});
+ svg.addEventListener('pointerup',()=>{const target=drag?.target;drag=null;if(!moved&&target)choose(target.dataset.signal);});
+ svg.addEventListener('pointercancel',()=>{drag=null;});
+ svg.addEventListener('click',e=>{if(e.detail===0){const target=e.target.closest('[data-signal]');if(target)choose(target.dataset.signal);}});
  svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const p=e.target.closest('[data-signal]');if(p){e.preventDefault();choose(p.dataset.signal);}}});
 }
 function markSelection(){for(let side=0;side<2;side++)for(const g of $('view'+side).querySelectorAll('[data-signal]'))g.dataset.selected=baseName(g.dataset.signal)===selected?'true':'false';}
@@ -85,21 +89,23 @@ $('versions').textContent=`Kepler-Formal ${DATA.versions.formal.hash.slice(0,7)}
 $('openWave').onclick=()=>{
  if(location.protocol==='file:'){window.open('https://xtofalex.github.io/TR-1um_C4004_Clone2Build/?waveforms=1','_blank','noopener');return;}
  if(waveStarted){$('surferFrame').hidden=!$('surferFrame').hidden;$('openWave').textContent=$('surferFrame').hidden?'Show waveforms':'Hide waveforms';return;}
- waveStarted=true;$('surferFrame').hidden=false;$('surferFrame').src=new URL('surfer/',location.href).href;$('openWave').textContent='Hide waveforms';$('waveStatus').textContent='Loading Surfer WebAssembly viewer…';
+ waveStarted=true;$('surferFrame').hidden=false;$('surferFrame').src=new URL('surfer/?replay='+waveformRevision,location.href).href;$('openWave').textContent='Hide waveforms';$('waveStatus').textContent='Loading Surfer WebAssembly viewer…';
 };
 $('fitWave').onclick=()=>postWave('fit');
-$('addWave').onclick=()=>postWave('add-signals',{signals:waveSignals(selected)});
+$('addWave').onclick=selectWaveform;
 $('downloadWave').onclick=()=>{const url=URL.createObjectURL(new Blob([DATA.waveform.vcd],{type:'text/plain'})),a=document.createElement('a');a.href=url;a.download='c4004-counterexample.vcd';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 window.addEventListener('message',event=>{
  if(event.source!==$('surferFrame').contentWindow||event.origin!==waveOrigin||event.data?.channel!=='cex-surfer')return;
  const message=event.data;
  if(message.kind==='ready'){
   const signals=['replay_demo.clk','replay_demo.public_cycle',...['bus_d','u_core.pc_init_n','u_core.cur_pc_l','u_core.buf_l','u_core.sram_do','u_core.phase'].flatMap(waveSignals)];
-  postWave('configure',{url:new URL('replay.vcd',location.href).href,signals,timestamp:DATA.waveform.sampleTimesPs[cycle],stateDifferenceTime:DATA.waveform.sampleTimesPs[6],failureTime:DATA.waveform.sampleTimesPs[DATA.badCycle],start:DATA.waveform.sampleTimesPs[0]-1000,end:DATA.waveform.sampleTimesPs.at(-1)+9000});
- }else if(message.kind==='loaded'){waveReady=true;$('fitWave').disabled=false;$('addWave').disabled=false;$('waveStatus').textContent='Surfer ready · cursor linked to schematic cycles. All trace data is processed in this browser.';updateInspector();syncWaveCursor();}
+  postWave('configure',{url:new URL('replay.vcd?replay='+waveformRevision,location.href).href,signals,timestamp:DATA.waveform.sampleTimesPs[cycle],stateDifferenceTime:DATA.waveform.sampleTimesPs[6],failureTime:DATA.waveform.sampleTimesPs[DATA.badCycle],start:DATA.waveform.sampleTimesPs[0]-1000,end:DATA.waveform.sampleTimesPs.at(-1)+9000});
+ }else if(message.kind==='loaded'){waveReady=true;$('fitWave').disabled=false;$('addWave').disabled=false;$('waveStatus').textContent='Surfer ready · cursor linked to schematic cycles. All trace data is processed in this browser.';updateInspector();syncWaveCursor();selectWaveform();}
  else if(message.kind==='cursor'&&Number.isSafeInteger(message.timestamp)&&message.timestamp>=0){
   stop();const {cycle:next}=timeSelection.set_time(message.timestamp,{origin:'waveform'});$('waveStatus').textContent=`Waveform cursor ${(message.timestamp/1000).toFixed(2)} ns · schematic shows cycle ${next}, sampled at ${(DATA.waveform.sampleTimesPs[next]/1000).toFixed(2)} ns.`;
- }else if(message.kind==='error'){$('waveStatus').textContent='Surfer could not load: '+message.message+'. You can still download the VCD or use the signal timeline.';}
+ }else if(message.kind==='signals-selected'&&message.selection===selected){$('waveSelectionStatus').textContent='Selected '+selected+' · '+message.signals.length+' waveform row'+(message.signals.length===1?'':'s')+' focused and brought into view.';}
+ else if(message.kind==='signal-error'&&message.selection===selected){$('waveSelectionStatus').textContent='Could not select '+selected+': '+message.message;}
+ else if(message.kind==='error'){$('waveStatus').textContent='Surfer could not load: '+message.message+'. You can still download the VCD or use the signal timeline.';}
 });
 showCycle(cycle);
 if(new URLSearchParams(location.search).get('waveforms')==='1')$('openWave').onclick();

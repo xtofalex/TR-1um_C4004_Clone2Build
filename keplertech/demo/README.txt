@@ -50,7 +50,10 @@ Waveforms with Surfer
   Moving the cursor selects the nearest settled schematic snapshot; the status
   explicitly shows cursor time and snapshot time, which can differ. The
   schematic is not continuously simulated at arbitrary cursor times.
-  Select a schematic signal to add both versions to Surfer. "Fit trace"
+  Select a schematic signal to add its captured versions to Surfer, focus
+  the row and scroll it into view. Re-selecting an existing signal focuses
+  it again. The waveform selection status reports success or a missing
+  variable; constants explicitly have no separate waveform. "Fit trace"
   restores the public replay range; Surfer's own zoom/pan can include reset.
   "Download VCD" exports the full replay for use in another viewer.
 
@@ -195,3 +198,17 @@ Scope
   renders. It does not yet expand arbitrary logic or integrate a cycle toolbar
   into the native schematic application. It targets this RTL03 example;
   SRAM-boundary counterexamples are outside this first demo's scope.
+
+Waveform selection fix
+  The parent page, viewer adapter and VCD use a replay revision in their URLs
+  to avoid mixing newly mapped signals with an older browser-cached trace.
+  The adapter retains the real row IDs returned by add_variables, rejects
+  missing variables, focuses the selected ID, obtains its visible index and
+  sends ScrollToItem. It never uses an opaque row ID as a scroll position.
+  Clicking a named wire records its pointer-down target; dragging only pans.
+  Keyboard and accessibility activation select the same signal.
+
+  A local Chrome run loaded the real viewer and confirmed selection feedback
+  for u_core.__naja_net_124. The final screenshot attempt failed after the
+  browser session expired; full visual row-position verification remains
+  incomplete. The distributed viewer JS/WASM remain unmodified.

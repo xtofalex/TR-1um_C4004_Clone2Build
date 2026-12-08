@@ -11,7 +11,7 @@ class Element {
   addEventListener() {}
   querySelector() {
     const viewBox = this.innerHTML.match(/viewBox="([^"]+)"/)?.[1];
-    return {getAttribute:()=>viewBox, setAttribute(){}, addEventListener(){}};
+    this.svg={events:{},getAttribute:()=>viewBox, setAttribute(){},setPointerCapture(){},getBoundingClientRect:()=>({width:600,height:420}),addEventListener(kind,fn){this.events[kind]=fn;}};return this.svg;
   }
   querySelectorAll() { return []; }
 }
@@ -70,14 +70,14 @@ assert.equal(elements.get('candidateValue').textContent,'0x0');
 console.log('PASS: cycle stepping, mismatch jump, earlier state difference, timeline, source selection, and X values');
 
 elements.get('openWave').onclick();
-assert.equal(elements.get('surferFrame').src,'https://demo.test/project/surfer/');
+assert.match(elements.get('surferFrame').src,/^https:\/\/demo\.test\/project\/surfer\/\?replay=/);
 const receive=(kind,extra={})=>listeners.get('message')({source:elements.get('surferFrame').contentWindow,origin:location.origin,data:{channel:'cex-surfer',kind,...extra}});
 receive('ready');
 const config=posts.at(-1).data;
 assert.equal(config.kind,'configure');
 assert(config.signals.includes('replay_demo.reference.u_core.pc_init_n'));
 assert(config.signals.includes('replay_demo.netlist_candidate.u_core.pc_init_n'));
-assert.equal(config.url,'https://demo.test/project/replay.vcd');
+assert.match(config.url,/^https:\/\/demo\.test\/project\/replay\.vcd\?replay=/);
 assert.match(evaluate('DATA.waveform.vcd'),/\$scope module candidate \$end/);
 assert.equal(config.failureTime,111000);
 receive('loaded');
@@ -166,3 +166,25 @@ for(const net of mapping.nets.filter(n=>n.unavailable)){
   assert(net.pins.every(p=>p.address===null));
 }
 console.log('PASS: exported signal paths exist in the downloadable VCD; omitted nets are explicitly disconnected');
+
+evaluate(`choose(${JSON.stringify(generated)})`);
+assert.match(elements.get('waveSelectionStatus').textContent,/Selecting/);
+receive('signals-selected',{selection:generated,signals:['mapped-variable']});
+assert.match(elements.get('waveSelectionStatus').textContent,/focused and brought into view/);
+receive('signal-error',{selection:'old-selection',message:'stale error'});
+assert(!elements.get('waveSelectionStatus').textContent.includes('stale error'));
+receive('signal-error',{selection:generated,message:'Waveform signal not found'});
+assert.match(elements.get('waveSelectionStatus').textContent,/Could not select.*not found/);
+console.log('PASS: waveform selection feedback, stale replies and visible missing-signal errors');
+
+const target={dataset:{signal:generated}};
+const svg=elements.get('view1').svg;
+const event={button:0,clientX:10,clientY:20,pointerId:1,target:{closest:()=>target}};
+evaluate("choose('bus_d')");
+svg.events.pointerdown(event);svg.events.pointerup(event);
+assert.equal(evaluate('selected'),generated,'A pointer click selects the signal hit at pointer-down');
+evaluate("choose('bus_d')");
+svg.events.pointerdown(event);svg.events.pointermove({...event,clientX:30});svg.events.pointerup(event);
+assert.equal(evaluate('selected'),'bus_d','Panning never selects a wire');
+svg.events.click({...event,detail:0});assert.equal(evaluate('selected'),generated,'Accessibility clicks select the focused schematic control');
+console.log('PASS: pointer selection, pan suppression and accessible schematic clicks');
