@@ -315,6 +315,10 @@ def annotate_svg(svg, pins, registers, top, snapshot):
             group.set('tabindex', '0')
             group.set('role', 'button')
             group.set('aria-label', 'Inspect ' + item['signal'])
+        elif group.get('class') == 'net' and group.get('data-constant'):
+            # Structural source tags are supplied by the schematic protocol,
+            # not by a guessed sampled value or a synthetic signal identity.
+            group.set('data-origin', 'structural constant')
     return ET.tostring(root, encoding='unicode')
 
 
@@ -426,8 +430,8 @@ def build(report_path, output, work):
                 svg = annotate_svg(svg, bound_pins, registers, top, snapshot)
                 validated_nets.append(validate_frame(svg, snapshot, bound_pins, top))
                 groups = [g for g in ET.fromstring(svg).iter(SVG + 'g') if g.get('class') == 'net']
-                coverage.append(dict(drawn=len(groups), valued=sum(bool(g.get('data-signal')) for g in groups),
-                                     constants=sum(g.get('data-origin') == 'netlist constant' for g in groups)))
+                coverage.append(dict(drawn=len(groups), valued=sum(bool(g.get('data-signal') or g.get('data-constant')) for g in groups),
+                                     constants=sum(bool(g.get('data-constant')) for g in groups)))
                 if index == 1:
                     assert coverage[-1]['drawn'] == coverage[-1]['valued'], 'Candidate contains an unvalued drawn net'
                 frames.append(svg)

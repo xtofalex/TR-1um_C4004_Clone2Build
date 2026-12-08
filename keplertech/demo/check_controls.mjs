@@ -198,3 +198,11 @@ for(const svg of evaluate('DATA.sides[1].frames'))for(const group of svg.matchAl
 }
 assert(anonymousLabels>0);
 console.log('PASS: anonymous wire labels show values only while their signal mappings remain intact');
+for(const side of evaluate('DATA.sides'))for(const svg of side.frames){
+  const tags=[...svg.matchAll(/<g\b([^>]*)>/g)].map(match=>match[1]);
+  assert(tags.some(attrs=>/class="constant"/.test(attrs)&&/data-value="0"/.test(attrs)&&/data-scope-id-path=""/.test(attrs)),
+    'The original inverter cone has an explicit top-level constant-zero source');
+  assert(tags.some(attrs=>/class="net"/.test(attrs)&&/data-constant="0"/.test(attrs)),
+    'A structural constant is identified as the wire driver');
+}
+console.log('PASS: structural constant sources retained in both schematic panels at every cycle');

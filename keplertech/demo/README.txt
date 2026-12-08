@@ -84,7 +84,7 @@ Provenance and validation
   All 18 frames are generated with signal_values_response snapshots; build
   validation checks every linked net label and known mismatch color against
   the snapshot. Candidate coverage is 60/60 drawn net groups at every cycle,
-  including constants. The reference has 26/60 clickable value groups. Alias
+  including constants. The reference has 28/60 value groups, including structural constants. Alias
   values are checked at every recorded sample before canonical binding. check_controls.mjs exercises the generated control logic in Node
   with a minimal DOM harness; it does not validate browser layout or geometry.
   A fresh native browser inspection was attempted, but concurrent user activity
@@ -217,3 +217,14 @@ Anonymous wire labels show only their sampled value (0/1/X/Z), without generated
 net names. Exact IDs and waveform paths remain in internal mapping metadata,
 so wire selection and waveform focus continue to work. Named RTL wires retain
 their names and reference values.
+
+Structural constant-source update
+  The demo is rendered with naja-schematic 5068621, including the constant
+  driver fix from PR #120 (ccef043). The upstream protocol preserves constant
+  provenance and the shared painter draws explicit 0/1/X/Z source tags.
+  The obs_mask constant-zero source is now visibly connected to inverter #8,
+  rather than appearing as an undriven wire between sink pins. Geometric
+  checks confirmed source-to-inverter connectivity in all 18 frames. The
+  upstream constant-source protocol/export tests and native core tests pass.
+  These markers come from structural net types, independently of captured
+  values; an ordinary wire sampled at zero never becomes a constant source.
