@@ -76,7 +76,7 @@ receive('ready');
 const config=posts.at(-1).data;
 assert.equal(config.kind,'configure');
 assert(config.signals.includes('replay_demo.reference.u_core.pc_init_n'));
-assert(config.signals.includes('replay_demo.candidate.u_core.pc_init_n'));
+assert(config.signals.includes('replay_demo.netlist_candidate.u_core.pc_init_n'));
 assert.equal(config.url,'https://demo.test/project/replay.vcd');
 assert.match(evaluate('DATA.waveform.vcd'),/\$scope module candidate \$end/);
 assert.equal(config.failureTime,111000);
@@ -132,3 +132,37 @@ evaluate('delete DATA.sides[1].signals.adapter_fixture; updateInspector()');
 assert.equal(elements.get('candidateValue').textContent,'—');
 assert.match(elements.get('selectionNote').textContent,/only one side/);
 console.log('PASS: public time adapter, both API snapshots/frames, duplicate bindings, feedback safety, X/Z, unavailable and absent signals');
+
+// Netlist replay adds the anonymous intermediates on the candidate only.
+assert(evaluate('DATA.netlistReplay.output_four_state_match'));
+assert.equal(evaluate('DATA.netlistReplay.output_bit_checks'),108);
+assert.equal(evaluate('DATA.netlistReplay.named_bit_samples_checked'),1908);
+assert.match(elements.get('coverage1').textContent,/60\/60/);
+const generated=evaluate("Object.keys(DATA.sides[1].signals).find(name=>DATA.sides[1].signals[name].anonymous && DATA.sides[1].signals[name].origin==='structural simulation' && DATA.sides[1].frames[6].includes('data-signal=\"'+name+'\"'))");
+assert(generated,'A drawn anonymous signal has a structural capture');
+evaluate(`choose(${JSON.stringify(generated)}); showCycle(6)`);
+assert.match(elements.get('captureInfo').textContent,/structural simulation.*generated net ID/);
+assert.equal(elements.get('referenceValue').textContent,'—','Anonymous IDs are never matched across independent elaborations');
+assert.notEqual(elements.get('candidateValue').textContent,'unavailable');
+assert(posts.findLast(p=>p.data.kind==='add-signals').data.signals[0].startsWith('replay_demo.netlist_candidate.'));
+for(const side of evaluate('DATA.sides'))side.coverage.forEach(c=>assert(c.valued<=c.drawn));
+evaluate('DATA.sides[1].coverage').forEach(c=>assert.equal(c.drawn,c.valued));
+console.log('PASS: ID-mapped structural replay, four-state output validation, every candidate drawn net valued, and anonymous waveform selection');
+const wavePaths=new Set(),scope=[];
+for(const line of evaluate('DATA.waveform.vcd').split('\n')){
+  const parts=line.trim().split(/\s+/);
+  if(parts[0]==='$scope')scope.push(parts[2]);
+  else if(parts[0]==='$upscope')scope.pop();
+  else if(parts[0]==='$var')wavePaths.add([...scope,parts[4]].join('.'));
+  else if(parts[0]==='$enddefinitions')break;
+}
+for(const entry of Object.values(evaluate('DATA.sides[1].signals'))){
+  if(entry.origin==='structural simulation')assert(wavePaths.has(entry.waveformPath),`Missing mapped waveform ${entry.waveformPath}`);
+}
+const mapping=JSON.parse(fs.readFileSync('keplertech/docs/netlist-mapping.json','utf8'));
+assert.equal(mapping.elaboration,evaluate('DATA.netlistReplay.elaboration'));
+for(const net of mapping.nets.filter(n=>n.unavailable)){
+  assert.equal(net.unavailable,'unconnected net omitted by simulator');
+  assert(net.pins.every(p=>p.address===null));
+}
+console.log('PASS: exported signal paths exist in the downloadable VCD; omitted nets are explicitly disconnected');

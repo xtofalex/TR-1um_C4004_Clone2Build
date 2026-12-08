@@ -40,6 +40,7 @@ jobs:
           mkdir -p _site
           cp keplertech/docs/cex-demo.html _site/index.html
           cp keplertech/docs/replay.vcd _site/replay.vcd
+          cp keplertech/docs/netlist-mapping.json _site/netlist-mapping.json
           cp -R keplertech/docs/surfer _site/surfer
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

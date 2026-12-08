@@ -24,8 +24,8 @@ What it demonstrates
     and browse declarations and assignments in the embedded RTL source.
   - Values come from Icarus simulation, sampled and rendered through the
     reusable naja-schematic SignalTrace API. X/Z and unavailable are distinct.
-    Anonymous operator
-    nets without a named RTL waveform mapping are deliberately left unvalued.
+    Candidate anonymous intermediates now come from ID-mapped structural
+    replay; the reference panel still shows named RTL captures only.
 
 Suggested demo (about one minute)
   1. Start at cycle 8. bus_d is 0x1 in pristine RTL03, 0x0 in the bug.
@@ -80,9 +80,9 @@ Provenance and validation
   samples, declared bus direction and conversion into SignalTrace captures.
   All 18 frames are generated with signal_values_response snapshots; build
   validation checks every linked net label and known mismatch color against
-  the snapshot. There are 140 canonical net bindings per design from 198
-  named pin mappings. The 58 aliases are checked at every recorded sample
-  before a single binding per net is retained. check_controls.mjs exercises the generated control logic in Node
+  the snapshot. Candidate coverage is 60/60 drawn net groups at every cycle,
+  including constants. The reference has 26/60 clickable value groups. Alias
+  values are checked at every recorded sample before canonical binding. check_controls.mjs exercises the generated control logic in Node
   with a minimal DOM harness; it does not validate browser layout or geometry.
   A fresh native browser inspection was attempted, but concurrent user activity
   caused automation to stop before the new page could be inspected. Browser
@@ -95,7 +95,7 @@ Requirements: Icarus (iverilog/vvp), Python 3.15 with the already built Naja
 extension, and naja-schematic's Python source and headless renderer under
 keplertech/tools/. The shell wrapper selects these exact existing builds.
 No invocation or source modification of Kepler-Formal is needed. This version
-requires naja-schematic with the SignalTrace API (70986cd, draft PR #119):
+requires naja-schematic with the SignalTrace API (introduced at 70986cd in PR #119):
   https://github.com/keplertech/naja-schematic/pull/119
 The Python source and headless renderer must both include this change; no
 released package with the API is assumed. The wrapper uses the existing local
@@ -137,13 +137,58 @@ Viewer-independent time selection
   and call its session.set_time(selection.sampleTime). Snapshot exports have
   no previous selection and therefore do not include [changed] markers.
 
-  SVG click targets use canonical driver metadata, independently of the
-  displayed value text. Host styles only set stable base colors, widths and
+  SVG click targets use canonical and alias driver metadata. Bus bundles
+  also match complete label metadata against the API snapshot; rendered
+  text is never parsed back into a signal ID. Host styles only set stable base colors, widths and
   register names; SignalTrace and the native snapshot renderer own sampled
   value text, unavailable/X/Z handling and reference-mismatch coloring. Both
   panels use pristine RTL03 captures as the comparison reference: ref in a
   net label always means the pristine value; known candidate differences are
   red. Unknown and unavailable samples never become known mismatches.
+
+
+ID-mapped candidate netlist replay
+  netlist_replay.py exports the exact candidate elaboration currently loaded
+  for schematic. The existing Naja structural exporter emits the logic plus
+  behavioral primitive models for registers and memory; no simulation model
+  is invented or changed by this prototype.
+
+  Anonymous nets and instances receive collision-safe names only during
+  export. mapping.json records the original owner path IDs, design IDs, net
+  ID, bus bit and pin addresses alongside each exported waveform path. A
+  connectivity/name fingerprint must match before and after export, even
+  when export raises an exception. Original names are restored before the
+  schematic is drawn. IDs are valid for this exact elaboration only.
+
+  The exported candidate runs in the same replay testbench as the original
+  reference, pristine reference and candidate RTL. All 108 output bit-samples
+  match candidate RTL in four states. Another 1,908 named internal bit-samples
+  match exactly, including X/Z, before captured netlist values replace their
+  RTL counterparts. This is validation of this finite witness, not a proof
+  that structural export preserves every RTL behavior for arbitrary designs.
+
+  Candidate generated signals appear as __naja_net_ID in their original
+  hierarchy. Click one to see its captured values and origin, then add it to
+  the waveform viewer: the adapter uses its explicit exported waveform path.
+  There is no inferred correspondence to an anonymous reference net. The
+  reference implementation has not yet been exported for this prototype.
+
+  Eight declared constant nets use their Naja constant types as provenance,
+  rather than claiming a simulation capture. Constant branches receive
+  explicit pin aliases through the native snapshot protocol so their values
+  reach partial cones. Disconnected nets omitted by the simulator have an
+  explicit reason in the mapping; any missing connected capture fails the
+  build. The candidate must have values on all drawn net groups at every
+  sample before the demo is written.
+
+  Latest mapping: ../docs/netlist-mapping.json (also published beside the demo).
+  Simulation sources, primitive models, raw VCD and logs remain under ignored
+  tools/cex-demo/netlist/. The manifest includes source SHA-256 hashes and the
+  elaboration fingerprint. The downloadable VCD includes netlist_candidate
+  with intermediate signals as well as all three original RTL captures.
+
+  Additional tests (with the same PYTHONPATH as build_demo.sh):
+    python3.15 -m unittest discover -s keplertech/demo -p 'test_*.py' -v
 
 Scope
   This is a fixed-cone prototype with HTML controls around real schematic
